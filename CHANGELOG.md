@@ -1,0 +1,21 @@
+# Changelog
+
+本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号用语义化版本。
+
+## [0.1.0] - 2026-12-07
+
+### 新增
+
+- 本地档案结构：收集箱、流水、健康、生活、规划、项目、学习、媒体、编译层、归档、系统元。
+- 分层规则：`AGENTS.md` 核心 + `99-meta/rules/` 五份（首次建档 / 导入分级 / 回答风格 / 同步工具 / 隐私）。
+- 工具：
+  - `chatexport`：本机会话（OpenCode / Claude Code / Codex）+ 官方导出（ChatGPT / Claude）
+  - `web-sync`：网页平台同步（豆包；Chrome / Edge attach，Firefox BiDi 机制）
+  - `tidy` / `dedupe`：结构自检与去重
+  - `setup`：环境检查与初始化
+  - `demo`：示例数据
+- Windows 一键安装（`install.cmd` / `install.ps1`），支持便携 Python 与 OpenCode 检测。
+- 平台支持清单（`platforms.json`）与导出步骤（`docs/PLATFORMS.md`）。
+- 示例数据（虚构人物）与演示模式规则。
+- 5 个命令：`/start`、`/daily`、`/import`、`/sync`、`/tidy`。
+- 3 个 skill：`chat-export`、`web-sync`、`image-reading`。
