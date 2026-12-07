@@ -1,5 +1,5 @@
 """Markdown 落盘。"""
-import os, re, io
+import os, re
 from datetime import datetime
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # chatexport
@@ -26,5 +26,21 @@ def write(channel, sid, title, messages, meta=None, incremental=False, base=None
     for m in messages:
         ts = f" ({m.ts})" if getattr(m, "ts", None) else ""
         body.append(f"### {'用户' if m.role == 'user' else '助手'}{ts}\n\n{m.text}\n")
-    io.open(fn, "w", encoding="utf-8").write("\n".join(head) + "\n" + "\n".join(body))
-    return fn
+    content = "\n".join(head) + "\n" + "\n".join(body)
+    stem, ext = os.path.splitext(fn)
+    for number in range(1, 100000):
+        candidate = fn if number == 1 else f"{stem}-{number}{ext}"
+        try:
+            with open(candidate, "x", encoding="utf-8", newline="\n") as out:
+                try:
+                    out.write(content)
+                except BaseException:
+                    out.close()
+                    os.unlink(candidate)
+                    raise
+            return candidate
+        except FileExistsError:
+            with open(candidate, encoding="utf-8") as existing:
+                if existing.read() == content:
+                    return candidate
+    raise RuntimeError(f"无法为会话创建不重复的文件：{sid}")

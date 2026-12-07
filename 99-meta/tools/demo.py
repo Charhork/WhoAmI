@@ -1,13 +1,8 @@
 # -*- coding: utf-8 -*-
-"""把示例对话复制进收集箱，体验「导入 → 建档 → 提问」。示例全部是虚构数据。
-
-用法：
-    python 99-meta/tools/demo.py          # 复制示例到 00-inbox/chats
-    python 99-meta/tools/demo.py --clean  # 清掉演示文件
-"""
+"""把虚构示例放到独立目录；不覆盖或删除用户文件。"""
 import argparse
+import hashlib
 import os
-import shutil
 import sys
 
 try:
@@ -17,41 +12,55 @@ except Exception:
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SAMPLES = os.path.join(ROOT, "samples")
-INBOX = os.path.join(ROOT, "00-inbox", "chats")
+INBOX = os.path.join(ROOT, "00-inbox", "demo")
 FILES = ["chatgpt-sample.zip", "claude-sample.zip", "doubao-sample.md"]
+
+
+def same_content(first, second):
+    def digest(path):
+        h = hashlib.sha256()
+        with open(path, "rb") as source:
+            for block in iter(lambda: source.read(1024 * 1024), b""):
+                h.update(block)
+        return h.digest()
+    return digest(first) == digest(second)
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--clean", action="store_true", help="删除 00-inbox/chats 里的 demo-* 文件")
+    ap.add_argument("--clean", action="store_true", help="只删除未修改的已知示例文件")
     args = ap.parse_args()
-
-    os.makedirs(INBOX, exist_ok=True)
-    if args.clean:
-        n = 0
-        for name in os.listdir(INBOX):
-            if name.startswith("demo-"):
-                os.remove(os.path.join(INBOX, name))
-                n += 1
-        print("已删除 %d 个演示文件。" % n)
-        print("如果不想留演示画像，可以删掉 60-wiki/self/DEMO-profile.md。")
-        return 0
-
-    missing = [f for f in FILES if not os.path.exists(os.path.join(SAMPLES, f))]
+    missing = [name for name in FILES if not os.path.isfile(os.path.join(SAMPLES, name))]
     if missing:
         print("示例文件缺失：%s" % "、".join(missing))
         return 1
-
-    for name in FILES:
-        shutil.copy2(os.path.join(SAMPLES, name), os.path.join(INBOX, "demo-" + name))
-
-    print("已把 %d 个演示文件放进 00-inbox/chats/：" % len(FILES))
-    for name in FILES:
-        print("  demo-" + name)
-    print("\n下一步：在 Codex、OpenCode 等能访问本地文件的 AI 软件中打开此文件夹。")
-    print("对 AI 说：请阅读 AGENTS.md 和 99-meta/rules/first-run.md，按演示模式导入演示数据。")
-    print("演示模式要求只写 60-wiki/self/DEMO-profile.md，不写真实台账。")
-    print("清理：python 99-meta/tools/demo.py --clean（删除收集箱里所有 demo-* 文件；画像需单独处理）")
+    paths = [(os.path.join(SAMPLES, name), os.path.join(INBOX, "demo-" + name)) for name in FILES]
+    conflicts = [dst for src, dst in paths if os.path.lexists(dst) and
+                 (os.path.islink(dst) or not os.path.isfile(dst) or not same_content(src, dst))]
+    if conflicts:
+        print("以下文件与原始示例不同，已保留，请手动检查：")
+        for path in conflicts:
+            print("  " + path)
+        return 1
+    if args.clean:
+        count = 0
+        for src, dst in paths:
+            if os.path.isfile(dst) and not os.path.islink(dst) and same_content(src, dst):
+                os.unlink(dst)
+                count += 1
+        print("已清理 %d 个未修改的示例文件；演示画像需自行处理。" % count)
+        return 0
+    os.makedirs(INBOX, exist_ok=True)
+    for src, dst in paths:
+        try:
+            with open(src, "rb") as source, open(dst, "xb") as target:
+                target.write(source.read())
+        except FileExistsError:
+            if os.path.islink(dst) or not os.path.isfile(dst) or not same_content(src, dst):
+                print("目标已存在且内容不同，已保留：" + dst)
+                return 1
+    print("示例已放入 00-inbox/demo/；请在 AI 软件中说：按演示模式导入演示数据。")
+    print("示例是虚构的；演示只写 DEMO-profile.md，不写真实台账。")
     return 0
 
 

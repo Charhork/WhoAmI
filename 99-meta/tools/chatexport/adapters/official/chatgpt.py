@@ -11,7 +11,8 @@ from core.schema import Message, SessionRef
 def _load_json(path):
     if os.path.isdir(path):
         p = os.path.join(path, "conversations.json")
-        return json.load(open(p, encoding="utf-8"))
+        with open(p, encoding="utf-8") as f:
+            return json.load(f)
     if zipfile.is_zipfile(path):
         with zipfile.ZipFile(path) as z:
             name = next((n for n in z.namelist() if n.endswith("conversations.json")), None)
@@ -19,7 +20,8 @@ def _load_json(path):
                 raise ValueError("ZIP 里没有 conversations.json")
             with z.open(name) as f:
                 return json.loads(f.read().decode("utf-8"))
-    return json.load(open(path, encoding="utf-8"))
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
 
 
 def _text_of(message):

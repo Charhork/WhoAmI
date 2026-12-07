@@ -45,7 +45,7 @@ Open the folder in AI software that can access it, such as Codex, [OpenCode](htt
 
 ### Try the demo
 
-Run `python 99-meta/tools/demo.py`, then ask your AI software to import the demo data in demo mode. The copy operation overwrites matching `demo-*` filenames in the inbox. The person is fictional and demo mode instructs the AI to write only `60-wiki/self/DEMO-profile.md`. To clean up, `python 99-meta/tools/demo.py --clean` deletes every inbox file starting with `demo-`, but leaves the demo profile. Check that those files are all disposable demo data first.
+Run `python 99-meta/tools/demo.py`, then ask your AI software to use demo mode. Fictional examples are kept in `00-inbox/demo/` and must not be mixed with real data. Existing files with different content are preserved. Demo mode instructs the AI to write only `60-wiki/self/DEMO-profile.md`. `python 99-meta/tools/demo.py --clean` removes only unchanged known examples, leaving the profile and other files.
 
 ## Data structure
 

@@ -1,0 +1,3 @@
+#!/bin/sh
+# 主动启用：git config core.hooksPath .githooks
+python 99-meta/tools/check_staged_privacy.py

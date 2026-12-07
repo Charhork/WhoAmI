@@ -7,10 +7,10 @@
 
 ## 怎么体验
 
-下面的命令会覆盖收集箱里与示例同名的 `demo-*` 文件，运行前请确认没有需要保留的同名文件。
+下面的命令会将示例复制到 `00-inbox/demo/`，遇到内容不同的同名文件会保留并提示。
 
 ```bash
-python 99-meta/tools/demo.py        # 把示例复制进 00-inbox/chats
+python 99-meta/tools/demo.py        # 把示例复制进 00-inbox/demo
 ```
 
 然后在 Codex、OpenCode 或其他能访问本地文件的 AI 软件中打开这个文件夹，说：
@@ -22,10 +22,10 @@ python 99-meta/tools/demo.py        # 把示例复制进 00-inbox/chats
 看完之后：
 
 ```bash
-python 99-meta/tools/demo.py --clean   # 删除收集箱中所有 demo-* 文件
+python 99-meta/tools/demo.py --clean   # 只删除未修改的已知示例
 ```
 
-清理前确认这些文件都是演示数据；该命令不会删除演示画像。之后可按 `README.md` 接入自己的聊天记录。
+该命令不会删除演示画像或其他文件。之后可按 `README.md` 接入自己的聊天记录。
 
 ## 说明
 

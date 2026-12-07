@@ -1,9 +1,10 @@
 """监听下载目录，自动导入 ChatGPT/Claude 官方导出。"""
-import os, sys, json, time, shutil, zipfile, glob
+import os, sys, json, time, zipfile, glob
 from datetime import datetime
 
 from core import writer
 from core.state import StateStore, now
+from core.archive import copy_preserving
 from adapters.official import chatgpt, claude
 
 
@@ -58,12 +59,8 @@ def run(watch_dir, work, once=False, interval=5):
     processed = os.path.join(work, "00-inbox", "chats", "official", "_processed")
     os.makedirs(processed, exist_ok=True)
     seen_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "watch-state.json")
-    seen = {}
-    if os.path.exists(seen_path):
-        try:
-            seen = json.load(open(seen_path, encoding="utf-8"))
-        except Exception:
-            seen = {}
+    state = StateStore(seen_path)
+    seen = state.data
     print(f"监听：{watch_dir}（Ctrl+C 退出）")
     while True:
         files = []
@@ -77,11 +74,12 @@ def run(watch_dir, work, once=False, interval=5):
             if not platform:
                 continue
             try:
-                n = import_file(path, platform, work)
+                dst = copy_preserving(path, processed)
+                n = import_file(dst, platform, work)
+                if f"{os.path.getmtime(path)}:{os.path.getsize(path)}" != sig:
+                    raise ValueError("导入期间原文件发生变化，稍后重试")
                 seen[path] = sig
-                json.dump(seen, open(seen_path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-                dst = os.path.join(processed, f"{datetime.now():%Y%m%d-%H%M%S}-{os.path.basename(path)}")
-                shutil.move(path, dst)
+                state.save()
                 print(f"[{datetime.now():%H:%M:%S}] {platform}: 导入 {n} 个会话 -> {os.path.basename(dst)}")
             except Exception as e:
                 print(f"[{datetime.now():%H:%M:%S}] 失败 {os.path.basename(path)}: {e}")

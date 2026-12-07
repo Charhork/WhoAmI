@@ -102,6 +102,12 @@ def cmd_watch(args):
     watch.run(os.path.expanduser(args.dir), WORK, once=args.once, interval=args.interval)
 
 
+def cmd_archive(args):
+    from core.archive import archive
+    target = archive(args.path, args.channel, WORK)
+    print(f"已保留原件副本：{target}（来源文件未删除）")
+
+
 def main():
     p = argparse.ArgumentParser(description="统一对话获取工具箱")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -129,6 +135,11 @@ def main():
     w.add_argument("--once", action="store_true")
     w.add_argument("--interval", type=int, default=5)
     w.set_defaults(func=cmd_watch)
+
+    a = sub.add_parser("archive", help="分流完成后保存原件副本")
+    a.add_argument("channel", help="渠道名，如 chatgpt 或 codex")
+    a.add_argument("path", help="原始文件路径")
+    a.set_defaults(func=cmd_archive)
 
     args = p.parse_args()
     args.func(args)

@@ -1,4 +1,14 @@
 # 个人数据（会记录你的真实内容，别提交）
+00-inbox/**
+10-journal/**
+20-health/**
+30-life/**
+35-plans/**
+40-projects/**
+45-learning/**
+50-knowledge/**
+55-media/**
+60-wiki/**
 00-inbox/chats/**
 90-archive/**
 10-journal/notes/**
@@ -14,6 +24,8 @@
 99-meta/tools/.browser/
 99-meta/tools/**/state.json
 99-meta/tools/chatexport/state.json
+99-meta/tools/chatexport/core/watch-state.json
+99-meta/tools/**/.state-*.tmp
 
 # 日志与缓存
 99-meta/logs/*.log

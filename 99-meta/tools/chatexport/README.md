@@ -14,6 +14,8 @@ python 99-meta/tools/chatexport/chatexport.py import claude <导出文件或目�
 
 本机会话支持 `opencode`、`claude-code`、`codex`；默认处理最近 20 个，`--all` 处理全部，`--full` 强制全量。官方导出支持 ChatGPT 和 Claude；`watch` 可监听下载目录。
 
+`watch` 保留下载目录中的原件，并在收集箱保存副本。导入仅拆分对话，不自动分类；完成分类并确认后，可运行 `python 99-meta/tools/chatexport/chatexport.py archive chatgpt <原文件路径>`，把原件副本保存到自动创建的归档目录。它不会删除来源文件。
+
 增量状态保存在 `state.json`，包含会话标题等信息，不应公开。只导出自己的数据；不要公开真实对话、登录态或密钥。相关边界见仓库的 `.github/SECURITY.md`。
 
 ## 文档

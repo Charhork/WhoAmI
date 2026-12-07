@@ -22,7 +22,7 @@ python chatexport.py watch --once         # 只扫一次（适合计划任务）
 
 - 识别 `chatgpt*.zip` / `claude*.zip` / 含 `conversations.json` 的包
 - 自动判断平台（看 JSON 里有 `mapping` 还是 `chat_messages`）
-- 自动导入 → 文件移到 `00-inbox/chats/official/_processed/`
+- 自动导入 → 原文件保留在下载目录，副本存于 `00-inbox/chats/official/_processed/`
 - 适合：你点完导出、收到邮件、下载完就结束，不用再跑命令
 
 **还是少一步**：申请和下载。要再往前，只能 C/D。

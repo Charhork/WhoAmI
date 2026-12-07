@@ -112,10 +112,10 @@ def check_inbox():
 
 def ensure_structure():
     required = [
-        "00-inbox/chats", "10-journal/notes", "10-journal/reviews", "20-health/symptoms",
+        "00-inbox/chats", "00-inbox/demo", "10-journal/notes", "10-journal/reviews", "20-health/symptoms", "20-health/checkups", "20-health/visits",
         "30-life/people", "30-life/identity", "30-life/devices", "30-life/finance",
         "35-plans", "40-projects", "45-learning", "50-knowledge", "55-media",
-        "60-wiki/self", "60-wiki/playbooks", "60-wiki/answers", "90-archive",
+        "60-wiki/self", "60-wiki/playbooks", "60-wiki/answers", "90-archive/imported-chats",
         "99-meta/rules", "99-meta/tools", "99-meta/logs",
     ]
     made = []

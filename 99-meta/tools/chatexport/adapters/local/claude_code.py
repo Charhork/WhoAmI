@@ -2,6 +2,7 @@
 import os, glob, json
 from adapters.base import Adapter
 from core.schema import Message, SessionRef, Page
+from core.jsonl import records
 
 HOME = os.path.expanduser("~")
 BASE = os.path.join(HOME, ".claude", "projects")
@@ -63,25 +64,18 @@ class ClaudeCodeAdapter(Adapter):
             if os.path.getsize(path) < offset:
                 offset = 0
         msgs = []
-        with open(path, "rb") as f:
-            f.seek(offset)
-            for raw in f:
-                line = raw.decode("utf-8", "replace")
-                try:
-                    o = json.loads(line)
-                except Exception:
-                    continue
-                if o.get("type") not in ("user", "assistant"):
-                    continue
-                c = (o.get("message") or {}).get("content")
-                text = c if isinstance(c, str) else ""
-                if isinstance(c, list):
-                    text = "".join(x.get("text", "") for x in c if isinstance(x, dict) and x.get("type") == "text")
-                text = strip_env(text)
-                if text:
-                    msgs.append(Message(id=None, role=o["type"], text=text,
-                                        ts=(o.get("timestamp") or "")[:19]))
-            new_offset = f.tell()
+        items, new_offset = records(path, offset)
+        for o in items:
+            if o.get("type") not in ("user", "assistant"):
+                continue
+            c = (o.get("message") or {}).get("content")
+            text = c if isinstance(c, str) else ""
+            if isinstance(c, list):
+                text = "".join(x.get("text", "") for x in c if isinstance(x, dict) and x.get("type") == "text")
+            text = strip_env(text)
+            if text:
+                msgs.append(Message(id=None, role=o["type"], text=text,
+                                    ts=(o.get("timestamp") or "")[:19]))
         return Page(messages=msgs,
                     next_cursor={"kind": "offset", "value": new_offset},
                     has_more=False)

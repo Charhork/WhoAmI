@@ -57,13 +57,13 @@ python 99-meta/tools/setup.py
 
 ### 先体验演示数据
 
-以下命令会复制演示文件；如果收集箱中已有同名 `demo-*` 文件，会被覆盖。
+以下命令将虚构示例复制到独立的 `00-inbox/demo/`；同名文件内容不同时会保留并提示。
 
 ```bash
 python 99-meta/tools/demo.py
 ```
 
-在 AI 软件中打开此文件夹后，说「请按演示模式导入演示数据」。示例人物是虚构的，演示模式要求只写 `60-wiki/self/DEMO-profile.md`，不写真实台账。体验完可运行 `python 99-meta/tools/demo.py --clean`；它会删除收集箱里所有以 `demo-` 开头的文件，不会删除演示画像。运行前请确认这些文件都是演示数据。
+在 AI 软件中打开此文件夹后，说「请按演示模式导入演示数据」。演示模式要求只读取示例并写入 `60-wiki/self/DEMO-profile.md`，不写真实台账。体验完可运行 `python 99-meta/tools/demo.py --clean`；它只清理内容未变的已知示例，不删除演示画像。
 
 ## 数据结构
 
@@ -88,6 +88,10 @@ python 99-meta/tools/demo.py
 项目本身不提供云端存储或遥测；如果 AI 软件使用远程模型，提交给模型的文件内容可能发送给相应服务商。请只导出自己的数据，并根据使用的软件、模型和权限设置评估隐私。
 
 **公开仓库只适合存放代码和空模板。** 已被 Git 跟踪的模板即使后来被 `.gitignore` 匹配，修改后仍可能被提交；不要把填入个人资料的副本或其提交历史推送到公开仓库。详见[安全说明](.github/SECURITY.md)。
+
+Git 用户可运行 `git config core.hooksPath .githooks` 启用提交前检查，阻止个人数据目录及索引的改动被意外提交。检查是辅助措施，不能代替审阅暂存内容；不要在个人档案所在仓库执行 `git push` 到公开仓库。
+
+导入工具负责拆分对话，不会自行判断个人事实；由 AI 依照规则进行分类并由你确认。完成整理后，可用 `python 99-meta/tools/chatexport/chatexport.py archive chatgpt <原文件路径>` 保存原件副本，目录会自动创建，来源文件不会被删除。
 
 ## 项目文档
 

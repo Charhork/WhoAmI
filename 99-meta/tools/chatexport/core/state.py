@@ -1,9 +1,13 @@
 """增量状态存储（按渠道隔离）。"""
-import json, os, sys
+import json, os, tempfile
 from datetime import datetime
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT = os.path.join(ROOT, "state.json")
+
+
+class StateError(RuntimeError):
+    """状态文件不可读取或格式无效；不得静默当作首次导入。"""
 
 
 class StateStore:
@@ -15,13 +19,27 @@ class StateStore:
         if not os.path.exists(self.path):
             return {}
         try:
-            return json.load(open(self.path, encoding="utf-8"))
-        except Exception:
-            return {}
+            with open(self.path, encoding="utf-8") as source:
+                data = json.load(source)
+            if not isinstance(data, dict):
+                raise ValueError("根节点必须是对象")
+            return data
+        except (OSError, ValueError, UnicodeError) as exc:
+            raise StateError(f"无法读取导入状态 {self.path}；请保留原文件并检查或从备份恢复：{exc}") from exc
 
     def save(self):
-        os.makedirs(os.path.dirname(self.path), exist_ok=True)
-        json.dump(self.data, open(self.path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        directory = os.path.dirname(os.path.abspath(self.path))
+        os.makedirs(directory, exist_ok=True)
+        fd, tmp = tempfile.mkstemp(prefix=".state-", suffix=".tmp", dir=directory)
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as out:
+                json.dump(self.data, out, ensure_ascii=False, indent=1)
+                out.flush()
+                os.fsync(out.fileno())
+            os.replace(tmp, self.path)
+        finally:
+            if os.path.exists(tmp):
+                os.unlink(tmp)
 
     def channel(self, channel):
         return self.data.setdefault(channel, {})
