@@ -45,7 +45,7 @@ python 99-meta/tools/setup.py
 
 ```bash
 python 99-meta/tools/demo.py
-``
+```
 
 然后对 AI 说「导入演示数据」。示例人物是虚构的，演示画像写入 `60-wiki/self/DEMO-profile.md`。体验完运行 `python 99-meta/tools/demo.py --clean` 清理演示导入文件。
 
