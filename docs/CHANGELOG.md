@@ -2,6 +2,14 @@
 
 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号用语义化版本。
 
+## 未发布
+
+### 调整
+
+- 精简中英文首页，将路线图和更新记录归入 `docs/`，贡献与安全指南归入 `.github/`。
+- 安装脚本实现移入 `99-meta/tools/`，保留根目录的 `install.cmd` 入口；移除重复的初始化包装脚本。
+- 更新对话导出说明及隐私边界，说明 Git 忽略规则无法保护已跟踪文件。
+
 ## [0.1.0] - 2026-12-07
 
 ### 新增
@@ -14,7 +22,7 @@
   - `tidy` / `dedupe`：结构自检与去重
   - `setup`：环境检查与初始化
   - `demo`：示例数据
-- Windows 一键安装（`install.cmd` / `install.ps1`），支持便携 Python 与 OpenCode 检测。
+- Windows 一键安装（`install.cmd` / `99-meta/tools/install.ps1`），支持便携 Python 与 OpenCode 检测。
 - 平台支持清单（`platforms.json`）与导出步骤（`docs/PLATFORMS.md`）。
 - 示例数据（虚构人物）与演示模式规则。
 - 5 个命令：`/start`、`/daily`、`/import`、`/sync`、`/tidy`。

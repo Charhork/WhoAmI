@@ -15,7 +15,7 @@
 
 ## 把文件夹交给别人 / 发到网上之前
 
-1. 确认 `.gitignore` 覆盖了 `00-inbox/chats/**`、`90-archive/**`、`10-journal/notes/**`、`20-health/**`、`30-life/identity/**`。
+1. 检查 `.gitignore` 和 Git 已跟踪文件：忽略规则不会保护已经跟踪的模板；健康、画像、规划等文件填入个人资料后可能被提交。只公开代码和空模板。
 2. 删掉 `99-meta/tools/.browser/`（登录态）和所有 `state.json`（含会话 ID 与标题）。
 3. 搜索一遍真实姓名、公司、住址、手机号、证件号、API key。
 4. 清空 `99-meta/logs/` 与 `99-meta/reports/`。

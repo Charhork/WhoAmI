@@ -101,7 +101,7 @@
 
 ## 适配器规范
 
-见 [`99-meta/tools/chatexport/docs/ADAPTER-SPEC.md`](99-meta/tools/chatexport/docs/ADAPTER-SPEC.md)。
+见 [`99-meta/tools/chatexport/docs/ADAPTER-SPEC.md`](../99-meta/tools/chatexport/docs/ADAPTER-SPEC.md)。
 
 - 每个 adapter 声明：认证方式、增量游标、时间字段、消息 ID 稳定性、限速。
 - 每个 adapter 至少 5 个 fixture 用例：首次全量 / 增量 / 无变化 / 源文件缩短 / Unicode。
@@ -122,4 +122,4 @@
 - 网页同步只读，不写平台数据。
 - 不复制 cookie、不读密码；登录态目录永远在 `.gitignore` 里。
 - 用户在浏览器里点「允许」是安全确认，工具不替用户点、不替用户开开关。
-- 所有导出只针对用户自己的账号；风险与合规见 `SECURITY.md`。
+- 所有导出只针对用户自己的账号；风险与合规见 [安全说明](../.github/SECURITY.md)。

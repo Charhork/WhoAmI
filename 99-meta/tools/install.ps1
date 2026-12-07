@@ -2,10 +2,10 @@
 <# 
   WhoAmI Windows 一键安装
   用法：
-    powershell -ExecutionPolicy Bypass -File install.ps1            # 交互
-    powershell -ExecutionPolicy Bypass -File install.ps1 -Yes       # 全程默认同意
-    powershell -ExecutionPolicy Bypass -File install.ps1 -PortablePython   # 强制使用便携 Python
-    powershell -ExecutionPolicy Bypass -File install.ps1 -SkipOpenCode    # 不处理 OpenCode
+    .\install.cmd                         # 交互
+    .\install.cmd -Yes                    # 全程默认同意
+    .\install.cmd -PortablePython         # 强制使用便携 Python
+    .\install.cmd -SkipOpenCode           # 不处理 OpenCode
 #>
 param(
   [switch]$Yes,
@@ -15,7 +15,7 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$Root = Split-Path -Parent $MyInvocation.MyCommand.Path
+$Root = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path))
 Set-Location $Root
 $Runtime = Join-Path $Root "runtime"
 New-Item -ItemType Directory -Force -Path $Runtime | Out-Null

@@ -5,8 +5,8 @@
 ## 开发环境
 
 ```bash
-git clone <repo>
-cd whomai
+git clone https://github.com/Charhork/WhoAmI.git
+cd WhoAmI
 pip install -r requirements.txt
 python 99-meta/tools/setup.py --check
 ```
@@ -17,7 +17,7 @@ AI 代理用 [OpenCode](https://opencode.ai/docs/)（规则与命令在 `AGENTS.
 
 ### 路径 A：本机 / 官方导出（Python）
 
-1. 在 `99-meta/tools/chatexport/adapters/` 下新增模块，实现 `discover / fetch / normalize`（见 `docs/ADAPTER-SPEC.md`）。
+1. 在 `99-meta/tools/chatexport/adapters/` 下新增模块，实现 `discover / fetch / normalize`（见 [适配器规范](../99-meta/tools/chatexport/docs/ADAPTER-SPEC.md)）。
 2. 在 `chatexport.py` 的 `ADAPTERS` 或 `import` 子命令里注册。
 3. 在 `platforms.json` 里登记：`method`、`status`、`last_verified`。
 4. 加合成 fixtures，至少覆盖 5 个用例。
@@ -28,7 +28,7 @@ AI 代理用 [OpenCode](https://opencode.ai/docs/)（规则与命令在 `AGENTS.
    入口 URL、登录判断（`LOGIN_JS`）、风控识别（`RISK_JS`）、会话清单（`list`）、翻页（`page`）。
 2. 先用独立浏览器调通未登录状态：`python .../websync.py <platform> --mode isolated`
 3. 再用 attach 调已登录：`--browser chrome --profile Default`
-4. 更新 `platforms.json` 与 `docs/PLATFORMS.md`。
+4. 更新 `99-meta/tools/chatexport/platforms.json` 与 [平台支持清单](../99-meta/tools/chatexport/docs/PLATFORMS.md)。
 
 ### 红线
 
@@ -51,7 +51,7 @@ AI 代理用 [OpenCode](https://opencode.ai/docs/)（规则与命令在 `AGENTS.
 
 ## 文档
 
-- 用户向：`README.md` / `README.en.md`。
+- 用户向：`README.md` / `docs/README.en.md`。
 - 规则向：`AGENTS.md` / `99-meta/rules/`。
 - 开发向：`docs/ARCHITECTURE.md` / `99-meta/tools/chatexport/docs/`。
 
@@ -61,4 +61,4 @@ AI 代理用 [OpenCode](https://opencode.ai/docs/)（规则与命令在 `AGENTS.
 
 - 对事不对人；不要求贡献者公开自己的聊天记录。
 - 不讨论如何绕过平台限制、破解他人账号。
-- 隐私问题按 `SECURITY.md` 私下报告。
+- 隐私问题按 `.github/SECURITY.md` 私下报告。
