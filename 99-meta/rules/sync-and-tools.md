@@ -15,6 +15,8 @@
 
 ## 网页同步：先讲清代价
 
+macOS 浏览器路径已适配，但网页同步尚未在 Mac 实机验证；如连接失败，建议使用官方导出或手动投放。
+
 - 它**接管你正在用的浏览器**（Chrome / Edge），用你已有的登录态；不新建配置、不复制 cookie。
 - 前提：浏览器 144+，在 `chrome://inspect/#remote-debugging`（Edge 是 `edge://…`）勾上
   「Allow remote debugging for this browser instance」。**一次即可，重启浏览器后仍然有效。**

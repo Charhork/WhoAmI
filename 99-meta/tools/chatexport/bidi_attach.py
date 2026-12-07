@@ -31,6 +31,10 @@ class BidiError(Exception):
 
 
 def find_firefox():
+    for p in ("/Applications/Firefox.app/Contents/MacOS/firefox",
+              os.path.expanduser("~/Applications/Firefox.app/Contents/MacOS/firefox")):
+        if os.path.isfile(p):
+            return p
     local = os.environ.get("LOCALAPPDATA", "")
     for p in (r"C:\Program Files\Mozilla Firefox\firefox.exe",
               os.path.join(local, "Mozilla Firefox", "firefox.exe")):

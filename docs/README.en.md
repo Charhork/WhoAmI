@@ -32,6 +32,10 @@ For example, select the folder in Codex. OpenCode users can run `打开 WhoAmI.c
 
 > Please read AGENTS.md and 99-meta/rules/first-run.md, then help me create my initial profile.
 
+### macOS
+
+Install Python 3.9 or later, open Terminal in the project folder, and run `sh install.sh`. It downloads dependencies into the project's `.venv` and initializes directories. Later, use `.venv/bin/python` to run tools, or activate the environment with `source .venv/bin/activate`. Open the folder in your AI software and use the prompt above. Browser sync on macOS has not yet been verified on a real Mac; official exports or manual files are alternatives.
+
 ### Manual (Windows / macOS / Linux)
 
 Requires Python 3.9 or later:
@@ -40,6 +44,8 @@ Requires Python 3.9 or later:
 python -m pip install -r requirements.txt
 python 99-meta/tools/setup.py
 ```
+
+On macOS or Linux, use `python3` if `python` is unavailable. `sh install.sh` also sets up a local virtual environment.
 
 Open the folder in AI software that can access it, such as Codex, [OpenCode](https://opencode.ai/docs/), or Claude Code, and use the prompt above. Setup, model configuration, and file permissions depend on the software. An ordinary web chat without folder access cannot directly maintain the local archive this way.
 

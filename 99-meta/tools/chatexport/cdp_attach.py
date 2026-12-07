@@ -23,6 +23,7 @@ import json
 import os
 import socket
 import subprocess
+import sys
 import time
 from urllib.parse import urlsplit
 
@@ -54,6 +55,16 @@ _COMMON_EXE = [
     r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
 ]
 
+MAC_BROWSERS = {
+    "chrome": ("Google/Chrome", "Google Chrome.app/Contents/MacOS/Google Chrome"),
+    "edge": ("Microsoft Edge", "Microsoft Edge.app/Contents/MacOS/Microsoft Edge"),
+    "brave": ("BraveSoftware/Brave-Browser", "Brave Browser.app/Contents/MacOS/Brave Browser"),
+    "vivaldi": ("Vivaldi", "Vivaldi.app/Contents/MacOS/Vivaldi"),
+    "arc": ("Arc/User Data", "Arc.app/Contents/MacOS/Arc"),
+    "opera": ("com.operasoftware.Opera", "Opera.app/Contents/MacOS/Opera"),
+    "chromium": ("Chromium", "Chromium.app/Contents/MacOS/Chromium"),
+}
+
 LABELS = {
     "chrome": "Chrome", "edge": "Edge", "brave": "Brave", "vivaldi": "Vivaldi", "arc": "Arc",
     "opera": "Opera", "chromium": "Chromium", "360chromex": "360 极速浏览器X", "qqbrowser": "QQ 浏览器",
@@ -65,12 +76,21 @@ def label(name):
 
 
 def _roots():
+    if sys.platform == "darwin":
+        return [os.path.expanduser("~/Library/Application Support")]
     return [p for p in (os.environ.get("LOCALAPPDATA"), os.environ.get("APPDATA")) if p]
 
 
 def user_data_roots():
     """{浏览器 id: 用户目录}，只返回本机实际存在的。"""
     out = {}
+    if sys.platform == "darwin":
+        base = _roots()[0]
+        for bid, (rel, _exe) in MAC_BROWSERS.items():
+            root = os.path.join(base, rel)
+            if os.path.isdir(root):
+                out[bid] = root
+        return out
     for bid, rel, _exe, _scheme, _note in KNOWN_BROWSERS:
         for base in _roots():
             root = os.path.join(base, rel)
@@ -83,6 +103,16 @@ def user_data_roots():
 def find_exe(bid):
     """浏览器可执行文件路径：先查已知表，再查常见安装位置和 PATH。"""
     import shutil
+
+    if sys.platform == "darwin":
+        entry = MAC_BROWSERS.get(bid)
+        if not entry:
+            return None
+        for base in ("/Applications", os.path.expanduser("~/Applications")):
+            path = os.path.join(base, entry[1])
+            if os.path.isfile(path):
+                return path
+        return None
 
     exe = next((e for b, _r, e, _s, _n in KNOWN_BROWSERS if b == bid), None)
     if not exe:

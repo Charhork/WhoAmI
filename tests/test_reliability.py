@@ -17,6 +17,7 @@ from core.schema import Message, SessionRef
 from adapters.local.codex import CodexAdapter
 from adapters.local.claude_code import ClaudeCodeAdapter
 from adapters.local import codex
+import cdp_attach
 
 
 def load_file(name, path):
@@ -160,6 +161,24 @@ class DemoTests(unittest.TestCase):
 
 
 class SetupAndPrivacyTests(unittest.TestCase):
+    def test_macos_browser_discovery_uses_application_support(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "Google" / "Chrome"
+            root.mkdir(parents=True)
+            (root / "DevToolsActivePort").write_text("9222\n/devtools/browser/test\n", encoding="utf-8")
+            with mock.patch.object(cdp_attach.sys, "platform", "darwin"), \
+                 mock.patch.object(cdp_attach, "_roots", return_value=[tmp]):
+                self.assertEqual(Path(cdp_attach.user_data_roots()["chrome"]), root)
+                self.assertIn(("chrome", "ws://127.0.0.1:9222/devtools/browser/test"), cdp_attach.find_devtools_ws())
+
+    def test_setup_detects_macos_browsers(self):
+        setup = load_file("whoami_setup_mac", TOOLS / "setup.py")
+        chrome = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+        with mock.patch.object(setup.sys, "platform", "darwin"), \
+             mock.patch.object(setup.os.path, "isfile", side_effect=lambda path: path == chrome), \
+             mock.patch.object(setup.shutil, "which", return_value=None):
+            self.assertEqual(setup.check_browsers(), ["Chrome"])
+
     def test_setup_creates_health_and_archive_directories(self):
         setup = load_file("whoami_setup", TOOLS / "setup.py")
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(setup, "ROOT", tmp):

@@ -35,6 +35,8 @@ Google Takeout → 我的活动记录里的 Gemini 记录。**格式不是标准
 
 ## 三、网页直连（用你已登录的浏览器）
 
+macOS 已增加常见浏览器路径识别，但网页同步尚未在 Mac 实机验证；如不可用，请使用官方导出或手动投放文件。支持状态不代表各操作系统都已实测。
+
 ### 豆包
 
 1. 一次性：浏览器地址栏打开 `chrome://inspect/#remote-debugging`（Edge 是 `edge://inspect/#remote-debugging`），

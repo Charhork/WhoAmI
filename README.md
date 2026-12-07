@@ -10,7 +10,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-2ea44f.svg)](LICENSE)
 ![Python](https://img.shields.io/badge/Python-3.9%2B-3776AB?logo=python&logoColor=white)
-![Platform](https://img.shields.io/badge/Platform-Windows%20beta-0078D6?logo=windows)
+![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20beta-0078D6)
 
 [快速开始](#快速开始) · [数据结构](#数据结构) · [平台支持](99-meta/tools/chatexport/docs/PLATFORMS.md) · [English](docs/README.en.md)
 
@@ -44,6 +44,19 @@ WhoAmI 是一套面向个人的 Wiki 和 AI 代理工作约定。你可以把日
 
 也可以说「开始」；具体如何打开文件夹、配置模型和授权，取决于你使用的 AI 软件。
 
+### macOS
+
+1. 下载并解压项目，或使用 Git 克隆；建议将个人档案保存在单独的私有副本中。
+2. 安装 Python 3.9 或更新版本。在终端进入项目目录，运行：
+
+```bash
+sh install.sh
+```
+
+安装脚本会联网安装依赖到项目的 `.venv` 虚拟环境，然后初始化目录。以后运行项目工具时，使用 `.venv/bin/python`，或先执行 `source .venv/bin/activate`。在 Codex、OpenCode 或 Claude Code 中打开此文件夹，按上面的提示建档。
+
+Mac 的基础档案与对话导入使用跨平台实现；网页同步的 macOS 浏览器适配尚未经过实机验证，遇到问题可先使用官方导出或手动投放文件。
+
 ### 手动安装（Windows / macOS / Linux）
 
 需要 Python 3.9 或更新版本：
@@ -52,6 +65,8 @@ WhoAmI 是一套面向个人的 Wiki 和 AI 代理工作约定。你可以把日
 python -m pip install -r requirements.txt
 python 99-meta/tools/setup.py
 ```
+
+macOS / Linux 上如果没有 `python` 命令，请使用 `python3`。也可以使用上面的 `sh install.sh` 创建虚拟环境。
 
 打开 Codex、[OpenCode](https://opencode.ai/docs/)、Claude Code 等能访问本地文件夹的 AI 软件，在软件中选择此文件夹，再按上面的提示开始建档。普通网页聊天界面如果没有文件夹访问能力，不能直接按此方式维护本地档案。
 

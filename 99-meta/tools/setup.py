@@ -20,8 +20,6 @@ except Exception:
     pass
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-LOCAL = os.environ.get("LOCALAPPDATA", "")
-APPDATA = os.environ.get("APPDATA", "")
 HOME = os.path.expanduser("~")
 
 
@@ -44,6 +42,7 @@ def check_deps():
     deps = {
         "websocket-client": "websocket",
         "DrissionPage": "DrissionPage",
+        "requests": "requests",
     }
     all_ok = True
     for name, mod in deps.items():
@@ -70,10 +69,21 @@ BROWSERS = [
 ]
 
 
+MAC_BROWSERS = [
+    ("Chrome", ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"], "google-chrome"),
+    ("Edge", ["/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge"], "microsoft-edge"),
+    ("Firefox", ["/Applications/Firefox.app/Contents/MacOS/firefox"], "firefox"),
+]
+
+
 def check_browsers():
     found = []
-    for name, paths, exe in BROWSERS:
-        p = next((x for x in paths if os.path.exists(x)), None) or shutil.which(exe)
+    browsers = MAC_BROWSERS if sys.platform == "darwin" else BROWSERS
+    for name, paths, exe in browsers:
+        candidates = list(paths)
+        if sys.platform == "darwin":
+            candidates += [os.path.join(HOME, p.lstrip("/")) for p in paths]
+        p = next((x for x in candidates if os.path.isfile(x)), None) or shutil.which(exe)
         if p:
             found.append(name)
             line("浏览器", "%s（%s）" % (name, p), True)
