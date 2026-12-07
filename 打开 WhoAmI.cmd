@@ -12,5 +12,6 @@ if exist "%~dp0runtime\opencode\opencode.exe" (
 )
 echo.
 echo OpenCode was not found. Run install.cmd first, or install from https://opencode.ai/docs/
+echo This shortcut is for OpenCode. To use Codex or another AI app, open this folder in that app.
 echo.
 pause

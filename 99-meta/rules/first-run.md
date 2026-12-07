@@ -4,7 +4,7 @@
 
 ## 演示模式（先体验，不写真实档案）
 
-如果 `00-inbox/chats/` 里**只有 `demo-*` 文件**：
+如果 `00-inbox/chats/` 里至少有一个 `demo-*` 文件，且除 README 或隐藏文件外没有其他材料：
 
 1. 告诉用户这是虚构的演示数据（林小满，26 岁，杭州，产品设计师，猫叫团子）。
 2. 按正常流程抽取，但**只写** `60-wiki/self/DEMO-profile.md`，不要写 `20-health/`、`30-life/` 等真实台账，也不要写 `current.md`。
@@ -21,8 +21,8 @@
 
 | 方式 | 适合 | 你要做的 |
 |---|---|---|
-| 官方导出 | ChatGPT / Claude / Gemini | 给用户 3 步导出说明；zip 放进 `00-inbox/chats/` |
-| 网页同步 | 豆包 / DeepSeek / Kimi | 先读 `99-meta/rules/sync-and-tools.md`，确认浏览器与开关，再运行 |
+| 官方导出 | ChatGPT / Claude；Gemini 需半自动解析 | 参照平台支持清单说明导出与导入方式 |
+| 网页同步 | 豆包 | 先读 `99-meta/rules/sync-and-tools.md`；DeepSeek、Kimi 等目前待接 |
 | 本机会话 | 用过 OpenCode / Claude Code / Codex | `chatexport.py ingest <channel>` |
 | 直接聊 | 什么都导不出来 | 用访谈方式建档（见第 3 步） |
 

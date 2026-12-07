@@ -7,23 +7,25 @@
 
 ## 怎么体验
 
+下面的命令会覆盖收集箱里与示例同名的 `demo-*` 文件，运行前请确认没有需要保留的同名文件。
+
 ```bash
 python 99-meta/tools/demo.py        # 把示例复制进 00-inbox/chats
 ```
 
-然后在这个文件夹里打开 OpenCode，说：
+然后在 Codex、OpenCode 或其他能访问本地文件的 AI 软件中打开这个文件夹，说：
 
-> 导入演示数据
+> 请阅读 AGENTS.md 和 99-meta/rules/first-run.md，按演示模式导入演示数据。
 
-AI 会按演示模式处理：抽取事实 → 给你看候选清单 → 生成一份 **DEMO 画像**（`60-wiki/self/DEMO-profile.md`），不会写进你的真实台账。
+演示模式要求 AI 处理虚构资料并生成一份 **DEMO 画像**（`60-wiki/self/DEMO-profile.md`），不写真实台账。
 
 看完之后：
 
 ```bash
-python 99-meta/tools/demo.py --clean   # 清掉演示文件
+python 99-meta/tools/demo.py --clean   # 删除收集箱中所有 demo-* 文件
 ```
 
-再按 `README.md` 接你自己的聊天记录。
+清理前确认这些文件都是演示数据；该命令不会删除演示画像。之后可按 `README.md` 接入自己的聊天记录。
 
 ## 说明
 

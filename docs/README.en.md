@@ -18,15 +18,19 @@ WhoAmI provides a personal wiki and working instructions for an AI agent. The ag
 
 When you want to reflect or make a choice, the agent can consult the wiki and explain its sources; you can confirm or correct what it records. For example, ask what you have been focusing on, how you approached a similar decision, or what you learned about a topic before.
 
-The wiki is made of readable, portable Markdown files. The agent is an external AI client using those files and instructions: WhoAmI does not include a standalone AI model. Answers depend on the available records; unsupported claims should be left blank or marked unconfirmed.
+The wiki is made of readable, portable Markdown files. Use it with AI software that can access a local folder, such as Codex, OpenCode, or Claude Code, and configure a model in that software. WhoAmI does not include an AI client or model. Answers depend on the available records; unsupported claims should be left blank or marked unconfirmed.
 
 ## Quick start
 
 ### Windows
 
-1. Download and extract the repository, or clone it with Git.
-2. Run `install.cmd` to check Python, install dependencies, and initialize the directory. The installer asks before downloading portable Python or OpenCode when needed.
-3. Run `打开 WhoAmI.cmd` and say **开始** to start the first-run process.
+1. Download and extract the repository, or clone it with Git. Keep personal data in a separate private copy.
+2. Run `install.cmd` to check Python, upgrade pip for the selected Python, install dependencies, and initialize the directory. It may offer to download portable Python or optionally install OpenCode. It uses the network for dependencies and may add portable tools to your user PATH.
+3. Open your AI software, select the WhoAmI folder, and grant the required file access.
+
+For example, select the folder in Codex. OpenCode users can run `打开 WhoAmI.cmd`; this shortcut starts OpenCode only, not Codex. Then ask the AI:
+
+> Please read AGENTS.md and 99-meta/rules/first-run.md, then help me create my initial profile.
 
 ### Manual (Windows / macOS / Linux)
 
@@ -37,11 +41,11 @@ python -m pip install -r requirements.txt
 python 99-meta/tools/setup.py
 ```
 
-Open the folder in [OpenCode](https://opencode.ai/docs/) or another AI agent that can read and write local files, and say **开始**.
+Open the folder in AI software that can access it, such as Codex, [OpenCode](https://opencode.ai/docs/), or Claude Code, and use the prompt above. Setup, model configuration, and file permissions depend on the software. An ordinary web chat without folder access cannot directly maintain the local archive this way.
 
 ### Try the demo
 
-Run `python 99-meta/tools/demo.py`, then ask the agent to **导入演示数据**. The sample person is fictional and the resulting profile goes to `60-wiki/self/DEMO-profile.md`. Run `python 99-meta/tools/demo.py --clean` to remove the imported demo files.
+Run `python 99-meta/tools/demo.py`, then ask your AI software to import the demo data in demo mode. The copy operation overwrites matching `demo-*` filenames in the inbox. The person is fictional and demo mode instructs the AI to write only `60-wiki/self/DEMO-profile.md`. To clean up, `python 99-meta/tools/demo.py --clean` deletes every inbox file starting with `demo-`, but leaves the demo profile. Check that those files are all disposable demo data first.
 
 ## Data structure
 
@@ -63,7 +67,7 @@ Reusable project skills live in `.agents/skills/`: onboarding and maintenance, c
 
 Import official ChatGPT and Claude exports or local OpenCode, Claude Code and Codex sessions; browser sync is available for Doubao. See the [platform guide](../99-meta/tools/chatexport/docs/PLATFORMS.md) for status and instructions.
 
-The project has no hosted storage or telemetry. Your chosen AI provider can still receive content sent by your agent. Export only your own data and assess the privacy of the client and model service you use.
+The project itself has no hosted storage or telemetry. If your AI software uses a remote model, file content sent to the model may be received by its provider. Export only your own data and assess the privacy of your software, model, and permissions.
 
 **Keep personal data and its Git history out of public repositories.** Changes to already tracked templates can still be committed even if a `.gitignore` rule matches them. See the [security policy](../.github/SECURITY.md).
 

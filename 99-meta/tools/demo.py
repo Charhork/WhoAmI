@@ -48,9 +48,10 @@ def main():
     print("已把 %d 个演示文件放进 00-inbox/chats/：" % len(FILES))
     for name in FILES:
         print("  demo-" + name)
-    print("\n下一步：用 OpenCode 打开这个文件夹，说：导入演示数据")
-    print("AI 只会在 60-wiki/self/DEMO-profile.md 里生成演示画像，不会写进真实台账。")
-    print("看完后运行：python 99-meta/tools/demo.py --clean")
+    print("\n下一步：在 Codex、OpenCode 等能访问本地文件的 AI 软件中打开此文件夹。")
+    print("对 AI 说：请阅读 AGENTS.md 和 99-meta/rules/first-run.md，按演示模式导入演示数据。")
+    print("演示模式要求只写 60-wiki/self/DEMO-profile.md，不写真实台账。")
+    print("清理：python 99-meta/tools/demo.py --clean（删除收集箱里所有 demo-* 文件；画像需单独处理）")
     return 0
 
 

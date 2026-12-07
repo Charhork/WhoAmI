@@ -4,7 +4,7 @@
 
 # WhoAmI
 
-**让每一个 AI 都认识你。**
+**让 AI 更懂你。**
 
 你的个人 Wiki，也是个人 AI 代理认识你、帮助你的长期记忆。
 
@@ -26,15 +26,23 @@ WhoAmI 是一套面向个人的 Wiki 和 AI 代理工作约定。你可以把日
 - **整理生活**：「把这段聊天里值得保留的信息整理一下。」
 - **找回经验**：「我之前总结过哪些办法？」
 
-个人 Wiki 是可读、可迁移的 Markdown 文件；代理是使用这些文件和规则的 AI 客户端。目前需要配合能读写本地文件的外部 AI 代理（如 OpenCode）使用，项目本身不包含独立的 AI 模型。回答依赖已有记录；没有依据时应留空或标注待确认。
+个人 Wiki 是可读、可迁移的 Markdown 文件。使用时，需要另行准备能访问本地文件夹的 AI 软件，例如 Codex、OpenCode 或 Claude Code，并在该软件中配置可用的 AI 模型。WhoAmI 本身不包含 AI 软件或模型。回答依赖已有记录；没有依据时应留空或标注待确认。
 
 ## 快速开始
 
 ### Windows
 
-1. 通过 GitHub 的 **Code → Download ZIP** 下载并解压，或用 Git 克隆仓库。
-2. 双击 `install.cmd`。它会检查 Python、安装依赖并初始化目录；需要下载便携 Python 或 OpenCode 时会提示。
-3. 双击 `打开 WhoAmI.cmd`，输入 **开始**，按提示完成首次建档。
+1. 通过 GitHub 的 **Code → Download ZIP** 下载并解压，或用 Git 克隆仓库。使用个人数据时，建议另建一份私有副本。
+2. 双击 `install.cmd`。它会检查 Python、升级所用 Python 的 pip、安装依赖并初始化目录；需要下载便携 Python 时会提示，也会提供可选的 OpenCode 安装。安装器会联网下载依赖，并可能将便携工具加入用户 PATH。
+3. 打开你使用的 AI 软件，在其中打开 WhoAmI 文件夹，并按提示授予所需的文件读取、写入权限。
+
+例如，**Codex** 用户在 Codex 中选择这个文件夹；**OpenCode** 用户可以双击 `打开 WhoAmI.cmd` 启动 OpenCode。这个脚本只启动 OpenCode，不会启动 Codex。
+
+在 AI 软件的聊天框中输入：
+
+> 请先阅读 AGENTS.md 和 99-meta/rules/first-run.md，帮我开始首次建档。
+
+也可以说「开始」；具体如何打开文件夹、配置模型和授权，取决于你使用的 AI 软件。
 
 ### 手动安装（Windows / macOS / Linux）
 
@@ -45,15 +53,17 @@ python -m pip install -r requirements.txt
 python 99-meta/tools/setup.py
 ```
 
-用 [OpenCode](https://opencode.ai/docs/) 或其他能读写本地文件的 AI 代理打开此文件夹，说「开始」。
+打开 Codex、[OpenCode](https://opencode.ai/docs/)、Claude Code 等能访问本地文件夹的 AI 软件，在软件中选择此文件夹，再按上面的提示开始建档。普通网页聊天界面如果没有文件夹访问能力，不能直接按此方式维护本地档案。
 
 ### 先体验演示数据
+
+以下命令会复制演示文件；如果收集箱中已有同名 `demo-*` 文件，会被覆盖。
 
 ```bash
 python 99-meta/tools/demo.py
 ```
 
-然后对 AI 说「导入演示数据」。示例人物是虚构的，演示画像写入 `60-wiki/self/DEMO-profile.md`。体验完运行 `python 99-meta/tools/demo.py --clean` 清理演示导入文件。
+在 AI 软件中打开此文件夹后，说「请按演示模式导入演示数据」。示例人物是虚构的，演示模式要求只写 `60-wiki/self/DEMO-profile.md`，不写真实台账。体验完可运行 `python 99-meta/tools/demo.py --clean`；它会删除收集箱里所有以 `demo-` 开头的文件，不会删除演示画像。运行前请确认这些文件都是演示数据。
 
 ## 数据结构
 
@@ -75,7 +85,7 @@ python 99-meta/tools/demo.py
 
 支持导入 ChatGPT / Claude 官方导出和 OpenCode / Claude Code / Codex 本机会话；豆包可通过浏览器同步。其他渠道的状态和操作见[平台支持清单](99-meta/tools/chatexport/docs/PLATFORMS.md)。
 
-项目不提供云端存储或遥测，但你选择的 AI 服务商会接收代理提交给模型的内容。请只导出自己的数据，并根据使用的客户端和模型服务评估隐私。
+项目本身不提供云端存储或遥测；如果 AI 软件使用远程模型，提交给模型的文件内容可能发送给相应服务商。请只导出自己的数据，并根据使用的软件、模型和权限设置评估隐私。
 
 **公开仓库只适合存放代码和空模板。** 已被 Git 跟踪的模板即使后来被 `.gitignore` 匹配，修改后仍可能被提交；不要把填入个人资料的副本或其提交历史推送到公开仓库。详见[安全说明](.github/SECURITY.md)。
 

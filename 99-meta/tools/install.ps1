@@ -122,7 +122,7 @@ function Setup-OpenCode {
   if ($cmd) { Ok "已检测到 OpenCode：$($cmd.Source)"; return }
   if ($SkipOpenCode) { Warn "已跳过 OpenCode"; return }
   Step "OpenCode（AI 终端）"
-  Warn "没有检测到 OpenCode。它负责整理和回答；没有它，这个文件夹只是一个空档案。"
+  Warn "没有检测到 OpenCode CLI。它是可选的 AI 软件；也可以使用 Codex 等能访问本地文件夹的 AI 软件。"
   Write-Host "  官方下载：https://opencode.ai/docs/"
   Write-Host "  也可以装桌面版：https://opencode.ai/update/api/latest/desktop/opencode/opencode-desktop-win-x64.exe"
   if (-not (Ask "现在下载官方 Windows CLI（约 30MB）到本目录吗？")) { return }
@@ -168,8 +168,9 @@ Run-Setup $py.Args
 Setup-OpenCode
 
 Step "完成"
-Write-Host "  1. 双击「打开 WhoAmI.cmd」"
-Write-Host "  2. 输入：开始"
+Write-Host "  1. 在 Codex、OpenCode 等 AI 软件中打开此文件夹，并配置模型和文件访问权限。"
+Write-Host "     「打开 WhoAmI.cmd」只用于启动 OpenCode。"
+Write-Host "  2. 在聊天框输入：请先阅读 AGENTS.md 和 99-meta/rules/first-run.md，帮我首次建档。"
 Write-Host "  3. 想先体验一下就运行：python 99-meta/tools/demo.py"
 Write-Host ""
-Write-Host "  数据都在这个文件夹里，不会上传。详见 99-meta/rules/privacy.md"
+Write-Host "  个人档案请勿推到公开仓库；远程模型可能接收提交给它的内容。详见 99-meta/rules/privacy.md"

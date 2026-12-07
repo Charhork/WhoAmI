@@ -5,7 +5,7 @@
     python 99-meta/tools/setup.py            # 检查环境 + 给出下一步
     python 99-meta/tools/setup.py --check    # 只检查，不打印引导
 
-原则：只读检查，不自动安装、不改浏览器设置、不联网。
+原则：不自动安装、不改浏览器设置、不联网；--check 只检查，默认模式还会创建目录并写入配置。
 """
 import argparse
 import json
@@ -57,7 +57,7 @@ def check_deps():
 
 def check_opencode():
     exe = shutil.which("opencode") or shutil.which("opencode.exe")
-    line("OpenCode", exe or "未找到（AI 终端，用于整理档案）", bool(exe))
+    line("OpenCode CLI", exe or "未找到（可选；也可使用 Codex 等 AI 软件）", bool(exe))
     return exe
 
 
@@ -148,10 +148,10 @@ def guide(inbox_count, sources):
         print("     （检测到 OpenCode，可先跑：... ingest opencode --limit 20）")
     print("   · 豆包：读 99-meta/rules/sync-and-tools.md，按说明开一次浏览器开关再同步")
     print("   · 任何 md / json / txt / zip 都可以直接丢进 00-inbox/chats/")
-    print("\n2) 用 OpenCode 打开这个文件夹，输入：开始")
-    print("   AI 会按 99-meta/rules/first-run.md 带你完成第一次建档。")
-    print("\n3) 之后正常聊天就行：记录、整理、检索都由 AI 完成。")
-    print("\n隐私：数据只在这个文件夹里；不要把它推到公开仓库（见 99-meta/rules/privacy.md）。")
+    print("\n2) 在 Codex、OpenCode 或其他能访问本地文件的 AI 软件中打开这个文件夹。")
+    print("   在聊天框输入：请先阅读 AGENTS.md 和 99-meta/rules/first-run.md，帮我首次建档。")
+    print("\n3) 按 AI 软件的提示配置模型和文件访问权限；日常聊天时可让它整理和检索档案。")
+    print("\n隐私：不要把个人数据推到公开仓库；远程模型可能接收提交给它的内容（见 99-meta/rules/privacy.md）。")
 
 
 def main():
