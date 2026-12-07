@@ -6,7 +6,7 @@
 
 **Make every AI know you.**
 
-A local, readable personal archive that people and different AI assistants can understand, verify, and correct.
+A personal wiki that gives your AI agent a lasting, readable memory.
 
 [Quick start](#quick-start) · [Data structure](#data-structure) · [Platforms](../99-meta/tools/chatexport/docs/PLATFORMS.md) · [中文](../README.md)
 
@@ -14,7 +14,11 @@ A local, readable personal archive that people and different AI assistants can u
 
 ## What is WhoAmI?
 
-WhoAmI uses Markdown and directory conventions to maintain model-independent personal context. It organizes facts, preferences, decisions, and goals from conversations, exports, or everyday chats, with sources, dates, and confidence. An AI agent can read and maintain the archive; unsupported claims should be left blank or marked unconfirmed.
+WhoAmI provides a personal wiki and working instructions for an AI agent. The agent can organize conversations, notes, and other material into a continuously maintained record of facts, preferences, decisions, goals, and experience, retaining sources, dates, and confidence where possible.
+
+When you want to reflect or make a choice, the agent can consult the wiki and explain its sources; you can confirm or correct what it records. For example, ask what you have been focusing on, how you approached a similar decision, or what you learned about a topic before.
+
+The wiki is made of readable, portable Markdown files. The agent is an external AI client using those files and instructions: WhoAmI does not include a standalone AI model. Answers depend on the available records; unsupported claims should be left blank or marked unconfirmed.
 
 ## Quick start
 
