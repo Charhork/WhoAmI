@@ -82,6 +82,21 @@ def cmd_channels(_args):
         print(f"  {c['name']}: {len(sub)}（已实现 {len(done)}）")
 
 
+def cmd_platforms(_args):
+    """按支持清单打印平台状态；只承诺 supported。"""
+    path = os.path.join(ROOT, "platforms.json")
+    data = json.load(open(path, encoding="utf-8"))
+    rows = data.get("platforms") or []
+    print("平台支持清单（更新于 %s）\n" % data.get("updated", "?"))
+    print("%-12s %-14s %-8s %-12s %s" % ("平台", "方式", "状态", "最近验证", "备注"))
+    for p in rows:
+        print("%-12s %-14s %-8s %-12s %s" % (
+            p.get("name", p.get("id")), p.get("method", ""), p.get("status", ""),
+            p.get("last_verified", "-"), (p.get("notes") or "")[:40]))
+    print("\n只有 supported 承诺可用；semi 需要人参与；planned 未实现。")
+    print("详细步骤：docs/PLATFORMS.md")
+
+
 def cmd_watch(args):
     from core import watch
     watch.run(os.path.expanduser(args.dir), WORK, once=args.once, interval=args.interval)
@@ -93,6 +108,7 @@ def main():
 
     sub.add_parser("scan", help="扫描本机渠道").set_defaults(func=cmd_scan)
     sub.add_parser("channels", help="渠道目录统计").set_defaults(func=cmd_channels)
+    sub.add_parser("platforms", help="平台支持清单与验证日期").set_defaults(func=cmd_platforms)
 
     ing = sub.add_parser("ingest", help="导入本机会话")
     ing.add_argument("channel", choices=sorted(ADAPTERS))

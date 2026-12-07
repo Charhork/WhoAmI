@@ -10,9 +10,17 @@
 
 ---
 
-## 三步开始
+## 开始
 
-### 1. 准备
+### 最省事：Windows 双击安装
+
+1. 双击 **`install.cmd`**：自动检查 / 安装 Python 和依赖，初始化文件夹，并检测 OpenCode（没有会问你要不要下载官方 CLI）。
+2. 双击 **`打开 WhoAmI.cmd`**。
+3. 输入：**开始**。
+
+### 手动三步
+
+#### 1. 准备
 
 | 需要 | 说明 |
 |---|---|
@@ -27,7 +35,6 @@ pip install -r requirements.txt
 ```
 
 ### 2. 运行安装向导
-
 ```bash
 python 99-meta/tools/setup.py
 ```
@@ -41,6 +48,20 @@ Windows 也可以直接双击 `setup.cmd`。向导会：检查环境 → 列出�
 > 开始
 
 AI 会读 `99-meta/rules/first-run.md`，带你完成第一次建档（提取事实 → 逐条确认 → 生成自我画像 → 你校准）。之后再正常聊天，它就会按规则持续记录。
+
+### 先试试演示数据（可选，建议第一次用）
+
+不想一上来就导自己的记录？先跑：
+
+```bash
+python 99-meta/tools/demo.py
+```
+
+然后把 `00-inbox/chats/` 里的 `demo-*` 文件交给 AI：
+
+> 导入演示数据
+
+它只会生成一份虚构的演示画像（`60-wiki/self/DEMO-profile.md`），不会写进你的真实档案。看完运行 `python 99-meta/tools/demo.py --clean` 清掉。
 
 ---
 
@@ -56,6 +77,9 @@ AI 会读 `99-meta/rules/first-run.md`，带你完成第一次建档（提取事
 | **任何导出物** | 把 md / json / txt / zip 丢进 `00-inbox/chats/` | ✅ 宽松导入 |
 
 **Firefox**：机制支持（WebDriver BiDi），但火狐没有常驻开关，必须带调试参数启动一次；不推荐作为首选。
+
+> 完整导出步骤、各平台的风险与「最近验证日期」见 `99-meta/tools/chatexport/docs/PLATFORMS.md`。
+> 随时可以运行 `python 99-meta/tools/chatexport/chatexport.py platforms` 查看当前支持状态。
 
 ---
 
