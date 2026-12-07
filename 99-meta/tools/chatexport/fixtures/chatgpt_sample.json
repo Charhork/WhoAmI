@@ -1,0 +1,15 @@
+[
+  {
+    "id": "conv-test-1",
+    "title": "测试会话",
+    "create_time": 1793500000,
+    "update_time": 1793503600,
+    "current_node": "a2",
+    "mapping": {
+      "root": {"message": null, "parent": null, "children": ["u1"]},
+      "u1": {"message": {"id": "m1", "author": {"role": "user"}, "create_time": 1793500000, "content": {"content_type": "text", "parts": ["你好"]}}, "parent": "root", "children": ["a1"]},
+      "a1": {"message": {"id": "m2", "author": {"role": "assistant"}, "create_time": 1793500001, "content": {"content_type": "text", "parts": ["你好，有什么可以帮你？"]}}, "parent": "u1", "children": ["a2"]},
+      "a2": {"message": {"id": "m3", "author": {"role": "user"}, "create_time": 1793500002, "content": {"content_type": "text", "parts": ["测试一下增量"]}}, "parent": "a1", "children": []}
+    }
+  }
+]

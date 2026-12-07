@@ -1,0 +1,31 @@
+# 个人数据（会记录你的真实内容，别提交）
+00-inbox/chats/**
+90-archive/**
+10-journal/notes/**
+10-journal/reviews/**
+20-health/symptoms/**
+20-health/checkups/**
+20-health/visits/**
+20-health/labs.md
+30-life/identity/**
+30-life/finance/**
+
+# 登录态与状态（网页同步用）
+99-meta/tools/.browser/
+99-meta/tools/**/state.json
+99-meta/tools/chatexport/state.json
+
+# 日志与缓存
+99-meta/logs/*.log
+99-meta/tools/*.log
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+Thumbs.db
+
+# 本地生成的报告
+99-meta/reports/*.md
+
+# 用户自己的配置
+99-meta/config.json

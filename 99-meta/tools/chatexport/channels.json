@@ -1,0 +1,1864 @@
+{
+ "version": 1,
+ "updated": "2026-11-05",
+ "note": "status: implemented=已实现; catalogued=仅登记方案; planned=计划中。acquisition 为候选抓取方式，实际可用性需逐项核实。",
+ "categories": [
+  {
+   "id": "local-agent",
+   "name": "本机代理 / IDE 会话"
+  },
+  {
+   "id": "official-export",
+   "name": "官方批量导出"
+  },
+  {
+   "id": "web-private",
+   "name": "网页私域 API / 扩展抓取"
+  },
+  {
+   "id": "local-desktop",
+   "name": "本地桌面客户端"
+  },
+  {
+   "id": "api-gateway",
+   "name": "API / 网关日志"
+  },
+  {
+   "id": "meeting",
+   "name": "会议 / 语音转录"
+  },
+  {
+   "id": "im",
+   "name": "IM / 客服"
+  },
+  {
+   "id": "generic",
+   "name": "通用/兜底"
+  }
+ ],
+ "channels": [
+  {
+   "id": "opencode",
+   "name": "OpenCode",
+   "category": "local-agent",
+   "vendor": "OpenCode",
+   "acquisition": [
+    "local-db",
+    "official-cli"
+   ],
+   "auth": "本地",
+   "incremental": "message-id",
+   "stability": "high",
+   "status": "implemented",
+   "notes": "opencode.db + `opencode export`；已支持增量"
+  },
+  {
+   "id": "claude-code",
+   "name": "Claude Code",
+   "category": "local-agent",
+   "vendor": "Anthropic",
+   "acquisition": [
+    "local-jsonl"
+   ],
+   "auth": "本地",
+   "incremental": "offset",
+   "stability": "high",
+   "status": "implemented",
+   "notes": "~/.claude/projects/**/*.jsonl；claude-code-log 转 md"
+  },
+  {
+   "id": "codex-cli",
+   "name": "Codex CLI",
+   "category": "local-agent",
+   "vendor": "OpenAI",
+   "acquisition": [
+    "local-jsonl"
+   ],
+   "auth": "本地",
+   "incremental": "offset",
+   "stability": "high",
+   "status": "implemented",
+   "notes": "~/.codex/sessions/**/rollout-*.jsonl"
+  },
+  {
+   "id": "gemini-cli",
+   "name": "Gemini CLI",
+   "category": "local-agent",
+   "vendor": "Google",
+   "acquisition": [
+    "local-jsonl"
+   ],
+   "auth": "本地",
+   "incremental": "offset",
+   "stability": "medium",
+   "status": "catalogued",
+   "notes": "会话缓存位置需按版本核实"
+  },
+  {
+   "id": "antigravity",
+   "name": "Google Antigravity",
+   "category": "local-agent",
+   "vendor": "Google",
+   "acquisition": [
+    "local-db",
+    "local-jsonl"
+   ],
+   "auth": "本地",
+   "incremental": "unknown",
+   "stability": "low",
+   "status": "catalogued",
+   "notes": "~/.gemini/antigravity*，格式待逆向"
+  },
+  {
+   "id": "cursor",
+   "name": "Cursor",
+   "category": "local-agent",
+   "vendor": "Anysphere",
+   "acquisition": [
+    "local-sqlite",
+    "local-db"
+   ],
+   "auth": "本地",
+   "incremental": "session",
+   "stability": "medium",
+   "status": "catalogued",
+   "notes": "state.vscdb / workspaceStorage；聊天在 SQLite"
+  },
+  {
+   "id": "windsurf",
+   "name": "Windsurf",
+   "category": "local-agent",
+   "vendor": "Codeium",
+   "acquisition": [
+    "local-db"
+   ],
+   "auth": "本地",
+   "incremental": "session",
+   "stability": "medium",
+   "status": "catalogued",
+   "notes": "Electron 本地库"
+  },
+  {
+   "id": "cline",
+   "name": "Cline",
+   "category": "local-agent",
+   "vendor": "Cline",
+   "acquisition": [
+    "local-jsonl",
+    "local-db"
+   ],
+   "auth": "本地",
+   "incremental": "session",
+   "stability": "high",
+   "status": "catalogued",
+   "notes": "VS Code 扩展全局存储"
+  },
+  {
+   "id": "roo-code",
+   "name": "Roo Code",
+   "category": "local-agent",
+   "vendor": "Roo",
+   "acquisition": [
+    "local-jsonl"
+   ],
+   "auth": "本地",
+   "incremental": "session",
+   "stability": "high",
+   "status": "catalogued",
+   "notes": "VS Code globalStorage 下 task 目录"
+  },
+  {
+   "id": "continue",
+   "name": "Continue",
+   "category": "local-agent",
+   "vendor": "Continue",
+   "acquisition": [
+    "local-jsonl",
+    "local-db"
+   ],
+   "auth": "本地",
+   "incremental": "session",
+   "stability": "medium",
+   "status": "catalogued",
+   "notes": "~/.continue/sessions"
+  },
+  {
+   "id": "aider",
+   "name": "Aider",
+   "category": "local-agent",
+   "vendor": "Aider",
+   "acquisition": [
+    "local-markdown",
+    "local-jsonl"
+   ],
+   "auth": "本地",
+   "incremental": "offset",
+   "stability": "high",
+   "status": "catalogued",
+   "notes": ".aider.chat.history.md / .aider.input.history"
+  },
+  {
+   "id": "copilot-vscode",
+   "name": "GitHub Copilot Chat (VS Code)",
+   "category": "local-agent",
+   "vendor": "GitHub",
+   "acquisition": [
+    "local-sqlite"
+   ],
+   "auth": "本地",
+   "incremental": "session",
+   "stability": "medium",
+   "status": "catalogued",
+   "notes": "state.vscdb 内 chatSessions"
+  },
+  {
+   "id": "jetbrains-ai",
+   "name": "JetBrains AI Assistant",
+   "category": "local-agent",
+   "vendor": "JetBrains",
+   "acquisition": [
+    "local-db",
+    "official-export"
+   ],
+   "auth": "本地",
+   "incremental": "session",
+   "stability": "low",
+   "status": "catalogued",
+   "notes": "IDE 缓存，格式随版本变"
+  },
+  {
+   "id": "zed-ai",
+   "name": "Zed AI",
+   "category": "local-agent",
+   "vendor": "Zed",
+   "acquisition": [
+    "local-sqlite"
+   ],
+   "auth": "本地",
+   "incremental": "session",
+   "stability": "medium",
+   "status": "catalogued",
+   "notes": "Zed 本地数据库"
+  },
+  {
+   "id": "kiro",
+   "name": "Kiro",
+   "category": "local-agent",
+   "vendor": "AWS",
+   "acquisition": [
+    "local-db"
+   ],
+   "auth": "本地",
+   "incremental": "session",
+   "stability": "low",
+   "status": "catalogued",
+   "notes": "Electron 客户端"
+  },
+  {
+   "id": "trae",
+   "name": "Trae",
+   "category": "local-agent",
+   "vendor": "字节跳动",
+   "acquisition": [
+    "local-db"
+   ],
+   "auth": "本地",
+   "incremental": "session",
+   "stability": "low",
+   "status": "catalogued",
+   "notes": "Electron 客户端"
+  },
+  {
+   "id": "qoder",
+   "name": "Qoder",
+   "category": "local-agent",
+   "vendor": "阿里",
+   "acquisition": [
+    "local-db"
+   ],
+   "auth": "本地",
+   "incremental": "session",
+   "stability": "low",
+   "status": "catalogued",
+   "notes": "Electron 客户端"
+  },
+  {
+   "id": "codebuddy",
+   "name": "CodeBuddy",
+   "category": "local-agent",
+   "vendor": "腾讯",
+   "acquisition": [
+    "local-db",
+    "gui-automation"
+   ],
+   "auth": "本地",
+   "incremental": "session",
+   "stability": "low",
+   "status": "catalogued",
+   "notes": "与 WorkBuddy 同族，桌面端"
+  },
+  {
+   "id": "workbuddy",
+   "name": "WorkBuddy",
+   "category": "local-agent",
+   "vendor": "腾讯",
+   "acquisition": [
+    "local-db",
+    "official-export",
+    "gui-automation",
+    "clipboard-ocr"
+   ],
+   "auth": "账号",
+   "incremental": "session",
+   "stability": "medium",
+   "status": "catalogued",
+   "notes": "桌面 Agent；企业后台「对话日志」可导 Excel（管理员）；个人端靠本地库/GUI"
+  },
+  {
+   "id": "raycast-ai",
+   "name": "Raycast AI",
+   "category": "local-agent",
+   "vendor": "Raycast",
+   "acquisition": [
+    "local-db"
+   ],
+   "auth": "本地",
+   "incremental": "session",
+   "stability": "low",
+   "status": "catalogued",
+   "notes": "macOS 本地缓存"
+  },
+  {
+   "id": "warp",
+   "name": "Warp AI",
+   "category": "local-agent",
+   "vendor": "Warp",
+   "acquisition": [
+    "local-db"
+   ],
+   "auth": "本地",
+   "incremental": "session",
+   "stability": "low",
+   "status": "catalogued",
+   "notes": "终端客户端"
+  },
+  {
+   "id": "openhands",
+   "name": "OpenHands",
+   "category": "local-agent",
+   "vendor": "All Hands",
+   "acquisition": [
+    "local-jsonl",
+    "official-export"
+   ],
+   "auth": "本地/账号",
+   "incremental": "session",
+   "stability": "medium",
+   "status": "catalogued",
+   "notes": "开源，轨迹文件可读"
+  },
+  {
+   "id": "devin",
+   "name": "Devin",
+   "category": "local-agent",
+   "vendor": "Cognition",
+   "acquisition": [
+    "official-api",
+    "web-private-api"
+   ],
+   "auth": "账号",
+   "incremental": "session",
+   "stability": "low",
+   "status": "catalogued",
+   "notes": "云端，需账号导出/API"
+  },
+  {
+   "id": "replit-agent",
+   "name": "Replit Agent",
+   "category": "local-agent",
+   "vendor": "Replit",
+   "acquisition": [
+    "official-export",
+    "web-private-api"
+   ],
+   "auth": "账号",
+   "incremental": "session",
+   "stability": "low",
+   "status": "catalogued",
+   "notes": "云端"
+  },
+  {
+   "id": "bolt-new",
+   "name": "Bolt.new",
+   "category": "local-agent",
+   "vendor": "StackBlitz",
+   "acquisition": [
+    "web-private-api",
+    "gui-automation"
+   ],
+   "auth": "账号",
+   "incremental": "session",
+   "stability": "low",
+   "status": "catalogued",
+   "notes": "网页 IDE"
+  },
+  {
+   "id": "v0",
+   "name": "v0",
+   "category": "local-agent",
+   "vendor": "Vercel",
+   "acquisition": [
+    "web-private-api"
+   ],
+   "auth": "账号",
+   "incremental": "session",
+   "stability": "low",
+   "status": "catalogued",
+   "notes": "网页"
+  },
+  {
+   "id": "lovable",
+   "name": "Lovable",
+   "category": "local-agent",
+   "vendor": "Lovable",
+   "acquisition": [
+    "web-private-api"
+   ],
+   "auth": "账号",
+   "incremental": "session",
+   "stability": "low",
+   "status": "catalogued",
+   "notes": "网页"
+  },
+  {
+   "id": "tabby",
+   "name": "Tabby",
+   "category": "local-agent",
+   "vendor": "TabbyML",
+   "acquisition": [
+    "local-db"
+   ],
+   "auth": "本地",
+   "incremental": "session",
+   "stability": "low",
+   "status": "catalogued",
+   "notes": "自托管补全"
+  },
+  {
+   "id": "chatgpt",
+   "name": "ChatGPT",
+   "category": "official-export",
+   "vendor": "OpenAI",
+   "acquisition": [
+    "official-export"
+   ],
+   "auth": "账号",
+   "incremental": "snapshot",
+   "stability": "high",
+   "status": "catalogued",
+   "notes": "设置→数据控制→导出；conversations.json（树）"
+  },
+  {
+   "id": "claude-web",
+   "name": "Claude",
+   "category": "official-export",
+   "vendor": "Anthropic",
+   "acquisition": [
+    "official-export"
+   ],
+   "auth": "账号",
+   "incremental": "snapshot",
+   "stability": "high",
+   "status": "catalogued",
+   "notes": "设置→隐私→导出；conversations.json（列表）"
+  },
+  {
+   "id": "gemini-takeout",
+   "name": "Gemini",
+   "category": "official-export",
+   "vendor": "Google",
+   "acquisition": [
+    "official-export"
+   ],
+   "auth": "账号",
+   "incremental": "snapshot",
+   "stability": "high",
+   "status": "catalogued",
+   "notes": "Google Takeout / My Activity"
+  },
+  {
+   "id": "perplexity",
+   "name": "Perplexity",
+   "category": "official-export",
+   "vendor": "Perplexity",
+   "acquisition": [
+    "official-export"
+   ],
+   "auth": "账号",
+   "incremental": "snapshot",
+   "stability": "medium",
+   "status": "catalogued",
+   "notes": "账号数据导出（入口需核实）"
+  },
+  {
+   "id": "copilot-ms",
+   "name": "Microsoft Copilot",
+   "category": "official-export",
+   "vendor": "Microsoft",
+   "acquisition": [
+    "official-export"
+   ],
+   "auth": "账号",
+   "incremental": "snapshot",
+   "stability": "medium",
+   "status": "catalogued",
+   "notes": "隐私仪表盘导出"
+  },
+  {
+   "id": "poe",
+   "name": "Poe",
+   "category": "official-export",
+   "vendor": "Quora",
+   "acquisition": [
+    "official-export"
+   ],
+   "auth": "账号",
+   "incremental": "snapshot",
+   "stability": "medium",
+   "status": "catalogued",
+   "notes": "账号数据导出"
+  },
+  {
+   "id": "character-ai",
+   "name": "Character.AI",
+   "category": "official-export",
+   "vendor": "Character.AI",
+   "acquisition": [
+    "official-export"
+   ],
+   "auth": "账号",
+   "incremental": "snapshot",
+   "stability": "medium",
+   "status": "catalogued",
+   "notes": "Settings→Export Data"
+  },
+  {
+   "id": "replika",
+   "name": "Replika",
+   "category": "official-export",
+   "vendor": "Luka",
+   "acquisition": [
+    "official-export"
+   ],
+   "auth": "账号",
+   "incremental": "snapshot",
+   "stability": "low",
+   "status": "catalogued",
+   "notes": "账号数据导出"
+  },
+  {
+   "id": "pi",
+   "name": "Pi",
+   "category": "official-export",
+   "vendor": "Inflection",
+   "acquisition": [
+    "official-export"
+   ],
+   "auth": "账号",
+   "incremental": "snapshot",
+   "stability": "low",
+   "status": "catalogued",
+   "notes": "需核实"
+  },
+  {
+   "id": "grok",
+   "name": "Grok",
+   "category": "official-export",
+   "vendor": "xAI",
+   "acquisition": [
+    "official-export"
+   ],
+   "auth": "账号",
+   "incremental": "snapshot",
+   "stability": "low",
+   "status": "catalogued",
+   "notes": "账号数据下载（需核实）"
+  },
+  {
+   "id": "meta-ai",
+   "name": "Meta AI",
+   "category": "official-export",
+   "vendor": "Meta",
+   "acquisition": [
+    "official-export"
+   ],
+   "auth": "账号",
+   "incremental": "snapshot",
+   "stability": "low",
+   "status": "catalogued",
+   "notes": "Meta 下载你的信息"
+  },
+  {
+   "id": "mistral-lechat",
+   "name": "Le Chat",
+   "category": "official-export",
+   "vendor": "Mistral",
+   "acquisition": [
+    "official-export"
+   ],
+   "auth": "账号",
+   "incremental": "snapshot",
+   "stability": "low",
+   "status": "catalogued",
+   "notes": "需核实"
+  },
+  {
+   "id": "notion-ai",
+   "name": "Notion AI",
+   "category": "official-export",
+   "vendor": "Notion",
+   "acquisition": [
+    "official-export"
+   ],
+   "auth": "账号",
+   "incremental": "snapshot",
+   "stability": "medium",
+   "status": "catalogued",
+   "notes": "随 Notion 工作区导出"
+  },
+  {
+   "id": "slack-ai",
+   "name": "Slack AI",
+   "category": "official-export",
+   "vendor": "Salesforce",
+   "acquisition": [
+    "official-export"
+   ],
+   "auth": "管理员",
+   "incremental": "snapshot",
+   "stability": "medium",
+   "status": "catalogued",
+   "notes": "Slack Export（管理员）"
+  },
+  {
+   "id": "m365-copilot",
+   "name": "Microsoft 365 Copilot",
+   "category": "official-export",
+   "vendor": "Microsoft",
+   "acquisition": [
+    "official-export"
+   ],
+   "auth": "管理员",
+   "incremental": "snapshot",
+   "stability": "low",
+   "status": "catalogued",
+   "notes": "eDiscovery/合规导出"
+  },
+  {
+   "id": "workspace-gemini",
+   "name": "Google Workspace Gemini",
+   "category": "official-export",
+   "vendor": "Google",
+   "acquisition": [
+    "official-export"
+   ],
+   "auth": "管理员",
+   "incremental": "snapshot",
+   "stability": "low",
+   "status": "catalogued",
+   "notes": "Takeout/eDiscovery"
+  },
+  {
+   "id": "doubao",
+   "name": "豆包",
+   "category": "web-private",
+   "vendor": "字节跳动",
+   "acquisition": [
+    "web-private-api",
+    "browser-extension"
+   ],
+   "auth": "cookie",
+   "incremental": "message-index",
+   "stability": "medium",
+   "status": "implemented",
+   "notes": "自研扩展；/im/chain/single 分页；已完成全量+增量"
+  },
+  {
+   "id": "kimi",
+   "name": "Kimi",
+   "category": "web-private",
+   "vendor": "月之暗面",
+   "acquisition": [
+    "web-private-api",
+    "browser-extension"
+   ],
+   "auth": "token",
+   "incremental": "session",
+   "stability": "medium",
+   "status": "catalogued",
+   "notes": "ConnectRPC/JSON + localStorage JWT；无官方批量导出"
+  },
+  {
+   "id": "deepseek-web",
+   "name": "DeepSeek",
+   "category": "web-private",
+   "vendor": "深度求索",
+   "acquisition": [
+    "web-private-api",
+    "browser-extension"
+   ],
+   "auth": "token",
+   "incremental": "session",
+   "stability": "medium",
+   "status": "catalogued",
+   "notes": "REST + Bearer token；无官方批量导出"
+  },
+  {
+   "id": "qwen",
+   "name": "通义千问",
+   "category": "web-private",
+   "vendor": "阿里",
+   "acquisition": [
+    "web-private-api",
+    "browser-extension"
+   ],
+   "auth": "cookie",
+   "incremental": "session",
+   "stability": "medium",
+   "status": "catalogued",
+   "notes": "网页 API；需核实端点"
+  },
+  {
+   "id": "yuanbao",
+   "name": "腾讯元宝",
+   "category": "web-private",
+   "vendor": "腾讯",
+   "acquisition": [
+    "web-private-api",
+    "browser-extension"
+   ],
+   "auth": "cookie",
+   "incremental": "session",
+   "stability": "medium",
+   "status": "catalogued",
+   "notes": "网页/桌面"
+  },
+  {
+   "id": "wenxin",
+   "name": "文心一言",
+   "category": "web-private",
+   "vendor": "百度",
+   "acquisition": [
+    "web-private-api",
+    "browser-extension"
+   ],
+   "auth": "cookie",
+   "incremental": "session",
+   "stability": "medium",
+   "status": "catalogued",
+   "notes": "网页"
+  },
+  {
+   "id": "chatglm",
+   "name": "智谱清言",
+   "category": "web-private",
+   "vendor": "智谱",
+   "acquisition": [
+    "web-private-api",
+    "browser-extension"
+   ],
+   "auth": "cookie",
+   "incremental": "session",
+   "stability": "medium",
+   "status": "catalogued",
+   "notes": "网页"
+  },
+  {
+   "id": "minimax",
+   "name": "MiniMax",
+   "category": "web-private",
+   "vendor": "MiniMax",
+   "acquisition": [
+    "web-private-api"
+   ],
+   "auth": "cookie",
+   "incremental": "session",
+   "stability": "low",
+   "status": "catalogued",
+   "notes": "网页"
+  },
+  {
+   "id": "xingye",
+   "name": "星野",
+   "category": "web-private",
+   "vendor": "MiniMax",
+   "acquisition": [
+    "web-private-api",
+    "gui-automation"
+   ],
+   "auth": "账号",
+   "incremental": "session",
+   "stability": "low",
+   "status": "catalogued",
+   "notes": "角色对话 App/网页"
+  },
+  {
+   "id": "catbox",
+   "name": "猫箱",
+   "category": "web-private",
+   "vendor": "字节跳动",
+   "acquisition": [
+    "web-private-api",
+    "gui-automation"
+   ],
+   "auth": "账号",
+   "incremental": "session",
+   "stability": "low",
+   "status": "catalogued",
+   "notes": "豆包智能体迁移产品"
+  },
+  {
+   "id": "hailuo",
+   "name": "海螺 AI",
+   "category": "web-private",
+   "vendor": "MiniMax",
+   "acquisition": [
+    "web-private-api"
+   ],
+   "auth": "cookie",
+   "incremental": "session",
+   "stability": "low",
+   "status": "catalogued",
+   "notes": "网页"
+  },
+  {
+   "id": "spark",
+   "name": "讯飞星火",
+   "category": "web-private",
+   "vendor": "科大讯飞",
+   "acquisition": [
+    "web-private-api"
+   ],
+   "auth": "cookie",
+   "incremental": "session",
+   "stability": "low",
+   "status": "catalogued",
+   "notes": "网页"
+  },
+  {
+   "id": "sensetime",
+   "name": "商量 SenseChat",
+   "category": "web-private",
+   "vendor": "商汤",
+   "acquisition": [
+    "web-private-api"
+   ],
+   "auth": "cookie",
+   "incremental": "session",
+   "stability": "low",
+   "status": "catalogued",
+   "notes": "网页"
+  },
+  {
+   "id": "360-zhinao",
+   "name": "360 智脑",
+   "category": "web-private",
+   "vendor": "360",
+   "acquisition": [
+    "web-private-api"
+   ],
+   "auth": "cookie",
+   "incremental": "session",
+   "stability": "low",
+   "status": "catalogued",
+   "notes": "网页"
+  },
+  {
+   "id": "quark-ai",
+   "name": "夸克 AI",
+   "category": "web-private",
+   "vendor": "阿里",
+   "acquisition": [
+    "web-private-api",
+    "gui-automation"
+   ],
+   "auth": "cookie",
+   "incremental": "session",
+   "stability": "low",
+   "status": "catalogued",
+   "notes": "App/网页"
+  },
+  {
+   "id": "zhihu-zhida",
+   "name": "知乎直答",
+   "category": "web-private",
+   "vendor": "知乎",
+   "acquisition": [
+    "web-private-api"
+   ],
+   "auth": "cookie",
+   "incremental": "session",
+   "stability": "low",
+   "status": "catalogued",
+   "notes": "网页"
+  },
+  {
+   "id": "metaso",
+   "name": "秘塔 AI 搜索",
+   "category": "web-private",
+   "vendor": "秘塔",
+   "acquisition": [
+    "web-private-api"
+   ],
+   "auth": "cookie",
+   "incremental": "session",
+   "stability": "low",
+   "status": "catalogued",
+   "notes": "网页"
+  },
+  {
+   "id": "tiangong",
+   "name": "天工 AI",
+   "category": "web-private",
+   "vendor": "昆仑万维",
+   "acquisition": [
+    "web-private-api"
+   ],
+   "auth": "cookie",
+   "incremental": "session",
+   "stability": "low",
+   "status": "catalogued",
+   "notes": "网页"
+  },
+  {
+   "id": "monica",
+   "name": "Monica",
+   "category": "web-private",
+   "vendor": "Monica",
+   "acquisition": [
+    "browser-extension",
+    "web-private-api"
+   ],
+   "auth": "账号",
+   "incremental": "session",
+   "stability": "low",
+   "status": "catalogued",
+   "notes": "聚合器；本地缓存"
+  },
+  {
+   "id": "sider",
+   "name": "Sider",
+   "category": "web-private",
+   "vendor": "Sider",
+   "acquisition": [
+    "browser-extension"
+   ],
+   "auth": "账号",
+   "incremental": "session",
+   "stability": "low",
+   "status": "catalogued",
+   "notes": "聚合器"
+  },
+  {
+   "id": "maxai",
+   "name": "MaxAI",
+   "category": "web-private",
+   "vendor": "MaxAI",
+   "acquisition": [
+    "browser-extension"
+   ],
+   "auth": "账号",
+   "incremental": "session",
+   "stability": "low",
+   "status": "catalogued",
+   "notes": "聚合器"
+  },
+  {
+   "id": "perplexity-web",
+   "name": "Perplexity Web",
+   "category": "web-private",
+   "vendor": "Perplexity",
+   "acquisition": [
+    "web-private-api",
+    "dom-scrape"
+   ],
+   "auth": "账号",
+   "incremental": "session",
+   "stability": "low",
+   "status": "catalogued",
+   "notes": "优先官方导出"
+  },
+  {
+   "id": "youcom",
+   "name": "You.com",
+   "category": "web-private",
+   "vendor": "You.com",
+   "acquisition": [
+    "web-private-api"
+   ],
+   "auth": "账号",
+   "incremental": "session",
+   "stability": "low",
+   "status": "catalogued",
+   "notes": "网页"
+  },
+  {
+   "id": "phind",
+   "name": "Phind",
+   "category": "web-private",
+   "vendor": "Phind",
+   "acquisition": [
+    "web-private-api"
+   ],
+   "auth": "账号",
+   "incremental": "session",
+   "stability": "low",
+   "status": "catalogued",
+   "notes": "网页"
+  },
+  {
+   "id": "huggingchat",
+   "name": "HuggingChat",
+   "category": "web-private",
+   "vendor": "Hugging Face",
+   "acquisition": [
+    "web-private-api",
+    "local-db"
+   ],
+   "auth": "账号",
+   "incremental": "session",
+   "stability": "medium",
+   "status": "catalogued",
+   "notes": "开源网页"
+  },
+  {
+   "id": "grok-web",
+   "name": "Grok Web",
+   "category": "web-private",
+   "vendor": "xAI",
+   "acquisition": [
+    "web-private-api"
+   ],
+   "auth": "cookie",
+   "incremental": "session",
+   "stability": "low",
+   "status": "catalogued",
+   "notes": "网页"
+  },
+  {
+   "id": "copilot-web",
+   "name": "Copilot Web",
+   "category": "web-private",
+   "vendor": "Microsoft",
+   "acquisition": [
+    "web-private-api"
+   ],
+   "auth": "账号",
+   "incremental": "session",
+   "stability": "low",
+   "status": "catalogued",
+   "notes": "网页"
+  },
+  {
+   "id": "gemini-web",
+   "name": "Gemini Web",
+   "category": "web-private",
+   "vendor": "Google",
+   "acquisition": [
+    "web-private-api",
+    "dom-scrape"
+   ],
+   "auth": "cookie",
+   "incremental": "session",
+   "stability": "low",
+   "status": "catalogued",
+   "notes": "优先 Takeout"
+  },
+  {
+   "id": "chatgpt-web",
+   "name": "ChatGPT Web",
+   "category": "web-private",
+   "vendor": "OpenAI",
+   "acquisition": [
+    "dom-scrape",
+    "web-private-api"
+   ],
+   "auth": "cookie",
+   "incremental": "session",
+   "stability": "low",
+   "status": "catalogued",
+   "notes": "优先官方导出"
+  },
+  {
+   "id": "claude-web-dom",
+   "name": "Claude Web (DOM)",
+   "category": "web-private",
+   "vendor": "Anthropic",
+   "acquisition": [
+    "dom-scrape"
+   ],
+   "auth": "cookie",
+   "incremental": "session",
+   "stability": "low",
+   "status": "catalogued",
+   "notes": "优先官方导出"
+  },
+  {
+   "id": "chatgpt-desktop",
+   "name": "ChatGPT Desktop",
+   "category": "local-desktop",
+   "vendor": "OpenAI",
+   "acquisition": [
+    "local-db"
+   ],
+   "auth": "本地",
+   "incremental": "session",
+   "stability": "medium",
+   "status": "catalogued",
+   "notes": "Electron/本地缓存，随版本变"
+  },
+  {
+   "id": "claude-desktop",
+   "name": "Claude Desktop",
+   "category": "local-desktop",
+   "vendor": "Anthropic",
+   "acquisition": [
+    "local-db"
+   ],
+   "auth": "本地",
+   "incremental": "session",
+   "stability": "medium",
+   "status": "catalogued",
+   "notes": "Electron 缓存"
+  },
+  {
+   "id": "cherry-studio",
+   "name": "Cherry Studio",
+   "category": "local-desktop",
+   "vendor": "Cherry",
+   "acquisition": [
+    "local-db"
+   ],
+   "auth": "本地",
+   "incremental": "session",
+   "stability": "medium",
+   "status": "catalogued",
+   "notes": "Electron + SQLite"
+  },
+  {
+   "id": "chatbox",
+   "name": "Chatbox",
+   "category": "local-desktop",
+   "vendor": "Chatbox",
+   "acquisition": [
+    "local-db"
+   ],
+   "auth": "本地",
+   "incremental": "session",
+   "stability": "medium",
+   "status": "catalogued",
+   "notes": "本地 SQLite"
+  },
+  {
+   "id": "lobechat-desktop",
+   "name": "LobeChat Desktop",
+   "category": "local-desktop",
+   "vendor": "LobeHub",
+   "acquisition": [
+    "local-db"
+   ],
+   "auth": "本地",
+   "incremental": "session",
+   "stability": "medium",
+   "status": "catalogued",
+   "notes": "本地库"
+  },
+  {
+   "id": "chatwise",
+   "name": "Chatwise",
+   "category": "local-desktop",
+   "vendor": "Chatwise",
+   "acquisition": [
+    "local-db"
+   ],
+   "auth": "本地",
+   "incremental": "session",
+   "stability": "low",
+   "status": "catalogued",
+   "notes": "macOS 本地库"
+  },
+  {
+   "id": "nextchat",
+   "name": "NextChat",
+   "category": "local-desktop",
+   "vendor": "NextChat",
+   "acquisition": [
+    "local-db",
+    "local-json"
+   ],
+   "auth": "本地",
+   "incremental": "session",
+   "stability": "medium",
+   "status": "catalogued",
+   "notes": "浏览器/桌面本地存储"
+  },
+  {
+   "id": "open-webui",
+   "name": "Open WebUI",
+   "category": "local-desktop",
+   "vendor": "Open WebUI",
+   "acquisition": [
+    "local-sqlite"
+   ],
+   "auth": "本地",
+   "incremental": "session",
+   "stability": "high",
+   "status": "catalogued",
+   "notes": "自托管 SQLite；可直接读库"
+  },
+  {
+   "id": "librechat",
+   "name": "LibreChat",
+   "category": "local-desktop",
+   "vendor": "LibreChat",
+   "acquisition": [
+    "local-db"
+   ],
+   "auth": "本地",
+   "incremental": "session",
+   "stability": "high",
+   "status": "catalogued",
+   "notes": "自托管 MongoDB/Postgres"
+  },
+  {
+   "id": "anythingllm",
+   "name": "AnythingLLM",
+   "category": "local-desktop",
+   "vendor": "Mintplex",
+   "acquisition": [
+    "local-sqlite"
+   ],
+   "auth": "本地",
+   "incremental": "session",
+   "stability": "high",
+   "status": "catalogued",
+   "notes": "自托管 SQLite"
+  },
+  {
+   "id": "jan",
+   "name": "Jan",
+   "category": "local-desktop",
+   "vendor": "Jan",
+   "acquisition": [
+    "local-db"
+   ],
+   "auth": "本地",
+   "incremental": "session",
+   "stability": "medium",
+   "status": "catalogued",
+   "notes": "本地库"
+  },
+  {
+   "id": "lm-studio",
+   "name": "LM Studio",
+   "category": "local-desktop",
+   "vendor": "LM Studio",
+   "acquisition": [
+    "local-db"
+   ],
+   "auth": "本地",
+   "incremental": "session",
+   "stability": "medium",
+   "status": "catalogued",
+   "notes": "本地聊天记录"
+  },
+  {
+   "id": "msty",
+   "name": "Msty",
+   "category": "local-desktop",
+   "vendor": "Msty",
+   "acquisition": [
+    "local-db"
+   ],
+   "auth": "本地",
+   "incremental": "session",
+   "stability": "low",
+   "status": "catalogued",
+   "notes": "本地库"
+  },
+  {
+   "id": "typingmind",
+   "name": "TypingMind",
+   "category": "local-desktop",
+   "vendor": "TypingMind",
+   "acquisition": [
+    "local-db",
+    "official-export"
+   ],
+   "auth": "账号",
+   "incremental": "session",
+   "stability": "low",
+   "status": "catalogued",
+   "notes": "浏览器本地存储/导出"
+  },
+  {
+   "id": "witsy",
+   "name": "Witsy",
+   "category": "local-desktop",
+   "vendor": "Witsy",
+   "acquisition": [
+    "local-db"
+   ],
+   "auth": "本地",
+   "incremental": "session",
+   "stability": "low",
+   "status": "catalogued",
+   "notes": "本地库"
+  },
+  {
+   "id": "boltai",
+   "name": "BoltAI",
+   "category": "local-desktop",
+   "vendor": "BoltAI",
+   "acquisition": [
+    "local-db"
+   ],
+   "auth": "本地",
+   "incremental": "session",
+   "stability": "low",
+   "status": "catalogued",
+   "notes": "macOS 本地库"
+  },
+  {
+   "id": "openai-api",
+   "name": "OpenAI API",
+   "category": "api-gateway",
+   "vendor": "OpenAI",
+   "acquisition": [
+    "official-api",
+    "local-logs"
+   ],
+   "auth": "API key",
+   "incremental": "request",
+   "stability": "high",
+   "status": "catalogued",
+   "notes": "仅 API 调用日志；不是网页聊天"
+  },
+  {
+   "id": "anthropic-api",
+   "name": "Anthropic API",
+   "category": "api-gateway",
+   "vendor": "Anthropic",
+   "acquisition": [
+    "official-api",
+    "local-logs"
+   ],
+   "auth": "API key",
+   "incremental": "request",
+   "stability": "high",
+   "status": "catalogued",
+   "notes": "使用日志/自己的代理日志"
+  },
+  {
+   "id": "gemini-api",
+   "name": "Gemini API",
+   "category": "api-gateway",
+   "vendor": "Google",
+   "acquisition": [
+    "official-api",
+    "local-logs"
+   ],
+   "auth": "API key",
+   "incremental": "request",
+   "stability": "high",
+   "status": "catalogued",
+   "notes": "自己的调用日志"
+  },
+  {
+   "id": "openrouter",
+   "name": "OpenRouter",
+   "category": "api-gateway",
+   "vendor": "OpenRouter",
+   "acquisition": [
+    "official-api",
+    "local-logs"
+   ],
+   "auth": "API key",
+   "incremental": "request",
+   "stability": "high",
+   "status": "catalogued",
+   "notes": "活动日志/自己的代理"
+  },
+  {
+   "id": "litellm",
+   "name": "LiteLLM",
+   "category": "api-gateway",
+   "vendor": "LiteLLM",
+   "acquisition": [
+    "local-logs",
+    "local-db"
+   ],
+   "auth": "本地",
+   "incremental": "request",
+   "stability": "high",
+   "status": "catalogued",
+   "notes": "自托管代理日志"
+  },
+  {
+   "id": "oneapi",
+   "name": "OneAPI",
+   "category": "api-gateway",
+   "vendor": "OneAPI",
+   "acquisition": [
+    "local-db"
+   ],
+   "auth": "本地",
+   "incremental": "request",
+   "stability": "medium",
+   "status": "catalogued",
+   "notes": "自托管日志库"
+  },
+  {
+   "id": "newapi",
+   "name": "NewAPI",
+   "category": "api-gateway",
+   "vendor": "NewAPI",
+   "acquisition": [
+    "local-db"
+   ],
+   "auth": "本地",
+   "incremental": "request",
+   "stability": "medium",
+   "status": "catalogued",
+   "notes": "自托管日志库"
+  },
+  {
+   "id": "siliconflow",
+   "name": "SiliconFlow",
+   "category": "api-gateway",
+   "vendor": "硅基流动",
+   "acquisition": [
+    "official-api"
+   ],
+   "auth": "API key",
+   "incremental": "request",
+   "stability": "medium",
+   "status": "catalogued",
+   "notes": "调用日志"
+  },
+  {
+   "id": "dashscope",
+   "name": "DashScope",
+   "category": "api-gateway",
+   "vendor": "阿里",
+   "acquisition": [
+    "official-api"
+   ],
+   "auth": "API key",
+   "incremental": "request",
+   "stability": "medium",
+   "status": "catalogued",
+   "notes": "调用日志"
+  },
+  {
+   "id": "volcengine-ark",
+   "name": "火山方舟",
+   "category": "api-gateway",
+   "vendor": "字节",
+   "acquisition": [
+    "official-api"
+   ],
+   "auth": "API key",
+   "incremental": "request",
+   "stability": "medium",
+   "status": "catalogued",
+   "notes": "调用日志"
+  },
+  {
+   "id": "zhipu-api",
+   "name": "智谱 API",
+   "category": "api-gateway",
+   "vendor": "智谱",
+   "acquisition": [
+    "official-api"
+   ],
+   "auth": "API key",
+   "incremental": "request",
+   "stability": "medium",
+   "status": "catalogued",
+   "notes": "调用日志"
+  },
+  {
+   "id": "moonshot-api",
+   "name": "Moonshot API",
+   "category": "api-gateway",
+   "vendor": "月之暗面",
+   "acquisition": [
+    "official-api"
+   ],
+   "auth": "API key",
+   "incremental": "request",
+   "stability": "medium",
+   "status": "catalogued",
+   "notes": "调用日志"
+  },
+  {
+   "id": "deepseek-api",
+   "name": "DeepSeek API",
+   "category": "api-gateway",
+   "vendor": "深度求索",
+   "acquisition": [
+    "official-api"
+   ],
+   "auth": "API key",
+   "incremental": "request",
+   "stability": "medium",
+   "status": "catalogued",
+   "notes": "调用日志"
+  },
+  {
+   "id": "minimax-api",
+   "name": "MiniMax API",
+   "category": "api-gateway",
+   "vendor": "MiniMax",
+   "acquisition": [
+    "official-api"
+   ],
+   "auth": "API key",
+   "incremental": "request",
+   "stability": "medium",
+   "status": "catalogued",
+   "notes": "调用日志"
+  },
+  {
+   "id": "qianfan",
+   "name": "百度千帆",
+   "category": "api-gateway",
+   "vendor": "百度",
+   "acquisition": [
+    "official-api"
+   ],
+   "auth": "API key",
+   "incremental": "request",
+   "stability": "medium",
+   "status": "catalogued",
+   "notes": "调用日志"
+  },
+  {
+   "id": "otter",
+   "name": "Otter.ai",
+   "category": "meeting",
+   "vendor": "Otter",
+   "acquisition": [
+    "official-export"
+   ],
+   "auth": "账号",
+   "incremental": "snapshot",
+   "stability": "medium",
+   "status": "catalogued",
+   "notes": "导出转录"
+  },
+  {
+   "id": "feishu-minutes",
+   "name": "飞书妙记",
+   "category": "meeting",
+   "vendor": "字节",
+   "acquisition": [
+    "official-export",
+    "official-api"
+   ],
+   "auth": "账号",
+   "incremental": "snapshot",
+   "stability": "medium",
+   "status": "catalogued",
+   "notes": "导出妙记/API"
+  },
+  {
+   "id": "tingwu",
+   "name": "通义听悟",
+   "category": "meeting",
+   "vendor": "阿里",
+   "acquisition": [
+    "official-export"
+   ],
+   "auth": "账号",
+   "incremental": "snapshot",
+   "stability": "medium",
+   "status": "catalogued",
+   "notes": "导出记录"
+  },
+  {
+   "id": "iflytek-hear",
+   "name": "讯飞听见",
+   "category": "meeting",
+   "vendor": "科大讯飞",
+   "acquisition": [
+    "official-export"
+   ],
+   "auth": "账号",
+   "incremental": "snapshot",
+   "stability": "medium",
+   "status": "catalogued",
+   "notes": "导出记录"
+  },
+  {
+   "id": "fireflies",
+   "name": "Fireflies.ai",
+   "category": "meeting",
+   "vendor": "Fireflies",
+   "acquisition": [
+    "official-api"
+   ],
+   "auth": "API key",
+   "incremental": "snapshot",
+   "stability": "medium",
+   "status": "catalogued",
+   "notes": "API 导出"
+  },
+  {
+   "id": "fathom",
+   "name": "Fathom",
+   "category": "meeting",
+   "vendor": "Fathom",
+   "acquisition": [
+    "official-export"
+   ],
+   "auth": "账号",
+   "incremental": "snapshot",
+   "stability": "medium",
+   "status": "catalogued",
+   "notes": "导出"
+  },
+  {
+   "id": "granola",
+   "name": "Granola",
+   "category": "meeting",
+   "vendor": "Granola",
+   "acquisition": [
+    "local-db"
+   ],
+   "auth": "本地",
+   "incremental": "session",
+   "stability": "low",
+   "status": "catalogued",
+   "notes": "macOS 本地库"
+  },
+  {
+   "id": "tencent-meeting-ai",
+   "name": "腾讯会议 AI 小助手",
+   "category": "meeting",
+   "vendor": "腾讯",
+   "acquisition": [
+    "official-export"
+   ],
+   "auth": "账号",
+   "incremental": "snapshot",
+   "stability": "low",
+   "status": "catalogued",
+   "notes": "会议纪要导出"
+  },
+  {
+   "id": "wecom",
+   "name": "企业微信",
+   "category": "im",
+   "vendor": "腾讯",
+   "acquisition": [
+    "official-export",
+    "gui-automation"
+   ],
+   "auth": "管理员",
+   "incremental": "snapshot",
+   "stability": "medium",
+   "status": "catalogued",
+   "notes": "会话存档（需授权）/导出"
+  },
+  {
+   "id": "dingtalk",
+   "name": "钉钉",
+   "category": "im",
+   "vendor": "阿里",
+   "acquisition": [
+    "official-export",
+    "official-api"
+   ],
+   "auth": "管理员",
+   "incremental": "snapshot",
+   "stability": "medium",
+   "status": "catalogued",
+   "notes": "会话存档/导出"
+  },
+  {
+   "id": "feishu",
+   "name": "飞书",
+   "category": "im",
+   "vendor": "字节",
+   "acquisition": [
+    "official-export",
+    "official-api"
+   ],
+   "auth": "管理员",
+   "incremental": "snapshot",
+   "stability": "high",
+   "status": "catalogued",
+   "notes": "导出/开放平台"
+  },
+  {
+   "id": "slack",
+   "name": "Slack",
+   "category": "im",
+   "vendor": "Salesforce",
+   "acquisition": [
+    "official-export"
+   ],
+   "auth": "管理员",
+   "incremental": "snapshot",
+   "stability": "high",
+   "status": "catalogued",
+   "notes": "Workspace Export"
+  },
+  {
+   "id": "teams",
+   "name": "Microsoft Teams",
+   "category": "im",
+   "vendor": "Microsoft",
+   "acquisition": [
+    "official-export"
+   ],
+   "auth": "管理员",
+   "incremental": "snapshot",
+   "stability": "medium",
+   "status": "catalogued",
+   "notes": "eDiscovery"
+  },
+  {
+   "id": "discord",
+   "name": "Discord",
+   "category": "im",
+   "vendor": "Discord",
+   "acquisition": [
+    "official-export"
+   ],
+   "auth": "账号",
+   "incremental": "snapshot",
+   "stability": "high",
+   "status": "catalogued",
+   "notes": "Data Package"
+  },
+  {
+   "id": "telegram",
+   "name": "Telegram",
+   "category": "im",
+   "vendor": "Telegram",
+   "acquisition": [
+    "official-export"
+   ],
+   "auth": "账号",
+   "incremental": "snapshot",
+   "stability": "high",
+   "status": "catalogued",
+   "notes": "Desktop Export"
+  },
+  {
+   "id": "whatsapp",
+   "name": "WhatsApp",
+   "category": "im",
+   "vendor": "Meta",
+   "acquisition": [
+    "official-export"
+   ],
+   "auth": "账号",
+   "incremental": "snapshot",
+   "stability": "high",
+   "status": "catalogued",
+   "notes": "Export chat"
+  },
+  {
+   "id": "wechat",
+   "name": "微信",
+   "category": "im",
+   "vendor": "腾讯",
+   "acquisition": [
+    "gui-automation",
+    "official-export"
+   ],
+   "auth": "账号",
+   "incremental": "snapshot",
+   "stability": "low",
+   "status": "catalogued",
+   "notes": "PC 备份/第三方工具；合规风险高，谨慎"
+  },
+  {
+   "id": "browser-history",
+   "name": "浏览器历史",
+   "category": "generic",
+   "vendor": "各种",
+   "acquisition": [
+    "local-db"
+   ],
+   "auth": "本地",
+   "incremental": "snapshot",
+   "stability": "high",
+   "status": "catalogued",
+   "notes": "History SQLite；非对话"
+  },
+  {
+   "id": "clipboard-history",
+   "name": "剪贴板历史",
+   "category": "generic",
+   "vendor": "各种",
+   "acquisition": [
+    "local-db",
+    "gui-automation"
+   ],
+   "auth": "本地",
+   "incremental": "snapshot",
+   "stability": "medium",
+   "status": "catalogued",
+   "notes": "Windows/macOS 剪贴板工具"
+  },
+  {
+   "id": "screen-ocr",
+   "name": "屏幕截图/OCR",
+   "category": "generic",
+   "vendor": "各种",
+   "acquisition": [
+    "clipboard-ocr",
+    "gui-automation"
+   ],
+   "auth": "本地",
+   "incremental": "manual",
+   "stability": "medium",
+   "status": "catalogued",
+   "notes": "兜底方案：截图 + 视觉模型"
+  },
+  {
+   "id": "email",
+   "name": "邮件",
+   "category": "generic",
+   "vendor": "各种",
+   "acquisition": [
+    "official-export"
+   ],
+   "auth": "账号",
+   "incremental": "snapshot",
+   "stability": "high",
+   "status": "catalogued",
+   "notes": ".eml/.mbox/邮箱导出"
+  },
+  {
+   "id": "manual",
+   "name": "手动复制",
+   "category": "generic",
+   "vendor": "任何",
+   "acquisition": [
+    "manual",
+    "clipboard-ocr"
+   ],
+   "auth": "本地",
+   "incremental": "manual",
+   "stability": "high",
+   "status": "catalogued",
+   "notes": "最后兜底；保留原始格式"
+  }
+ ]
+}
