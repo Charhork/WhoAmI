@@ -1,5 +1,5 @@
 ---
-name: 网页对话同步
+name: web-sync
 description: 当用户说"同步豆包 / 拿豆包 / 同步某平台的对话 / 导入我在某平台的聊天记录"，或第一次建库要收网页平台（豆包、DeepSeek、Kimi…）的对话时使用。直接操作用户正在用的浏览器，不单开、不重新登录；需要用户动手时停下来告诉用户，做完后继续。
 ---
 
@@ -34,12 +34,12 @@ description: 当用户说"同步豆包 / 拿豆包 / 同步某平台的对话 / 
 
 ## 入库（退出码 0 之后）
 
-沿用 AGENTS「外部 AI 对话导入」和 `doubao-export` skill 的「入库流程」：
+按 `AGENTS.md` 和 `99-meta/rules/import-and-classify.md` 处理同步结果：
 
 1. 增量文件在 `00-inbox/chats/<平台>-<会话id>-增量-YYYYMMDD-HHMM.md`，每条消息的标题带时间（如 `### 用户（2026-12-01 14:22）`），**事件日期以这里的时间为准**
 2. 三级分类：个人信息 → 台账（本人亲口说的直接写入并告知）；可复用知识 → wiki；常识 → 跳过
 3. 原件脱敏后移入 `90-archive/imported-chats/<平台>-YYYY-MM-DD-增量/`
-4. 更新 INDEX、log、journal，git commit
+4. 按需更新 INDEX 和 journal；未经用户明确要求，不提交或推送个人数据。
 
 ## 用户需要动手的三种情况
 

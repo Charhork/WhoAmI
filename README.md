@@ -69,6 +69,8 @@ python 99-meta/tools/demo.py
 
 从 `INDEX.md` 查找记录；AI 的工作约定见 `AGENTS.md`。详见[架构说明](docs/ARCHITECTURE.md)。
 
+项目级 skill 位于 `.agents/skills/`，包含建档与整理、对话导入、网页同步和图片读取流程。支持该目录的客户端（如 Codex 和 OpenCode）可在打开项目后使用这些 skill；如当前会话未识别，重新打开项目或启动新会话。
+
 ## 接入与隐私
 
 支持导入 ChatGPT / Claude 官方导出和 OpenCode / Claude Code / Codex 本机会话；豆包可通过浏览器同步。其他渠道的状态和操作见[平台支持清单](99-meta/tools/chatexport/docs/PLATFORMS.md)。

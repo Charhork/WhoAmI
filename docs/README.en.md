@@ -57,6 +57,8 @@ Run `python 99-meta/tools/demo.py`, then ask the agent to **导入演示数据**
 
 Use `INDEX.md` to find records and `AGENTS.md` for agent instructions. See [architecture](ARCHITECTURE.md).
 
+Reusable project skills live in `.agents/skills/`: onboarding and maintenance, chat import, web sync, and image reading. Clients that support this directory, including Codex and OpenCode, can discover them from the project. If the current session does not see them, reopen the project or start a new session.
+
 ## Sources and privacy
 
 Import official ChatGPT and Claude exports or local OpenCode, Claude Code and Codex sessions; browser sync is available for Doubao. See the [platform guide](../99-meta/tools/chatexport/docs/PLATFORMS.md) for status and instructions.

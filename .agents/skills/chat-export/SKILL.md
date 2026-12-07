@@ -1,5 +1,5 @@
 ---
-name: 对话获取工具箱
+name: chat-export
 description: 用户要求导入自己的 OpenCode、Claude Code、Codex 本机会话或 ChatGPT、Claude 官方导出时使用。
 ---
 

@@ -11,7 +11,7 @@ pip install -r requirements.txt
 python 99-meta/tools/setup.py --check
 ```
 
-AI 代理用 [OpenCode](https://opencode.ai/docs/)（规则与命令在 `AGENTS.md`、`.opencode/`）。
+AI 代理可使用 [OpenCode](https://opencode.ai/docs/) 或 Codex；项目规则在 `AGENTS.md`，可复用 skill 在 `.agents/skills/`。
 
 ## 新增一个平台适配器
 
