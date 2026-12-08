@@ -26,6 +26,7 @@
   5 没有可接管的浏览器 / 没点「允许」/ 连接断开；6 需要用户选择浏览器或资料
 """
 import argparse
+import copy
 import importlib
 import json
 import os
@@ -42,6 +43,9 @@ except Exception:
     pass
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from core import writer
+from core.schema import Message
+from core.state import StateError, StateStore
 
 ROOT = os.environ.get(
     "WHOAMI_ROOT",
@@ -110,15 +114,20 @@ def load_adapter(platform):
 
 
 def build_md(ad, title, cid, msgs, header_extra=""):
-    head = "# %s%s\n\n- 会话ID: %s\n- 标题: %s\n- 导出时间: %s\n%s- 消息数: %d\n\n---\n\n" % (
-        ad.NAME, "增量导出" if header_extra else "对话导出", cid, title or "",
+    head = "# %s%s\n\n- 渠道: %s\n- 会话ID: %s\n- 标题: %s\n- 格式: whoami-markdown-v1\n- 导出时间: %s\n%s- 消息数: %d\n\n---\n\n" % (
+        ad.NAME, "增量导出" if header_extra else "对话导出", ad.ID, cid, title or "",
         time.strftime("%Y-%m-%d %H:%M"), header_extra, len(msgs),
     )
     body = []
     for m in msgs:
+        if m.get("role") not in ("user", "assistant"):
+            raise ValueError("网页同步消息角色未知")
         who = "用户" if m.get("role") == "user" else ad.NAME
         when = fmt_ts(m.get("ts"))
-        body.append("### %s%s\n\n%s\n\n" % (who, "（%s）" % when if when else "", m.get("text") or ""))
+        record = Message(id=m.get("id"), role=m.get("role"), text=m.get("text") or "",
+                         meta={"locator": {"kind": "platform_index", "value": m.get("index")},
+                               "source_timestamp": m.get("ts")})
+        body.append("### %s%s\n\n%s\n\n%s\n\n" % (who, "（%s）" % when if when else "", writer.message_metadata(record), record.text))
     return head + "".join(body)
 
 
@@ -547,20 +556,24 @@ class Sync:
 
     # ---------- 状态与落盘 ----------
     def load_state(self):
-        try:
-            with open(self.state_path, encoding="utf-8") as f:
-                st = json.load(f)
-        except (OSError, ValueError):
-            st = {}
-        if not isinstance(st, dict):
-            st = {}
+        self.state_store = StateStore(self.state_path)
+        st = self.state_store.data
         st.setdefault("conversations", {})
+        if not isinstance(st["conversations"], dict):
+            raise StateError("网页同步状态的 conversations 格式无效，请保留原文件并检查")
         return st
 
     def save_state(self, st):
         st["updated_at"] = time.strftime("%Y-%m-%d %H:%M:%S")
-        with open(self.state_path, "w", encoding="utf-8") as f:
-            json.dump(st, f, ensure_ascii=False, indent=1)
+        self.state_store.data = st
+        self.state_store.save()
+        merged = copy.deepcopy(self.state_store.data)
+        known = st["conversations"]
+        known.clear()
+        known.update(merged["conversations"])
+        st.update(merged)
+        st["conversations"] = known
+        self.state_store.data = st
 
     # ---------- 主流程 ----------
     def run(self):
@@ -629,18 +642,17 @@ class Sync:
 
             if mode == "inc":
                 md = build_md(ad, title, cid, msgs, "- 增量范围: index > %s\n" % base["last_index"])
-                fn = "%s-%s-增量-%s.md" % (ad.FILE_PREFIX, cid, stamp)
+                fn = "%s-%s-增量-%s.md" % (ad.FILE_PREFIX, safe_name(cid), stamp)
                 n_inc += 1
             else:
                 md = build_md(ad, title, cid, msgs)
-                fn = "%s-%s-%s.md" % (ad.FILE_PREFIX, cid, safe_name(title))
+                fn = "%s-%s-%s.md" % (ad.FILE_PREFIX, safe_name(cid), safe_name(title))
                 n_full += 1
             n_new += len(msgs)
 
             if not args.dry_run:
                 os.makedirs(self.out_dir, exist_ok=True)
-                with open(os.path.join(self.out_dir, fn), "w", encoding="utf-8") as f:
-                    f.write(md)
+                fn = os.path.basename(writer.write_content(os.path.join(self.out_dir, fn), md))
                 n_files += 1
                 prev = base or {}
                 count = len(msgs) if mode == "full" else int(prev.get("count") or 0) + len(msgs)
@@ -766,6 +778,9 @@ def main():
         code = 4
     except CaptureError as e:
         log("[FAIL] %s" % e)
+        code = 3
+    except StateError as e:
+        log("[FAIL] 状态文件不可用：%s" % e)
         code = 3
     except KeyboardInterrupt:
         log("[ABORT] 用户中断")

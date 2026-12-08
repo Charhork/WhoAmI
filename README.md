@@ -94,6 +94,15 @@ python 99-meta/tools/demo.py
 
 从 `INDEX.md` 查找记录；AI 的工作约定见 `AGENTS.md`。详见[架构说明](docs/ARCHITECTURE.md)。
 
+本地全文检索（无需模型，不创建索引）：
+
+```bash
+python 99-meta/tools/search.py 关键词
+python 99-meta/tools/search.py 关键词 --source codex --since 2026-01-01 --until 2026-12-31 --json
+```
+
+结果给出路径和行号，可通过 `--source` 匹配文件路径或开头的来源信息；`--date`、`--since`、`--until` 仅匹配路径、当前标题或匹配行中的日期文本，不自动判断事件时间。无日期的内容不会出现在日期筛选结果中。默认优先扫描 Wiki 和台账，仅搜索 Markdown / TXT，ZIP、图片和 PDF 等需先解析；结果只表示文字匹配，不表示内容已经确认。默认不搜索 `20-health/` 和 `30-life/identity/`，主动查询相关内容时可加 `--include-sensitive`；虚构示例和演示画像默认排除，演示时可加 `--include-demo`。其他目录的聊天原文也可能包含敏感信息。
+
 项目级 skill 位于 `.agents/skills/`，包含建档与整理、对话导入、网页同步和图片读取流程。支持该目录的客户端（如 Codex 和 OpenCode）可在打开项目后使用这些 skill；如当前会话未识别，重新打开项目或启动新会话。
 
 ## 接入与隐私

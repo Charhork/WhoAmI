@@ -55,8 +55,8 @@ class CodexAdapter(Adapter):
             if os.path.getsize(path) < offset:
                 offset = 0
         msgs = []
-        items, new_offset = records(path, offset)
-        for o in items:
+        items, new_offset = records(path, offset, include_offsets=True)
+        for o, position in items:
             if o.get("type") != "response_item":
                 continue
             p = o.get("payload") or {}
@@ -66,8 +66,9 @@ class CodexAdapter(Adapter):
                      if c.get("type") in ("input_text", "output_text")]
             text = strip_env("\n".join(texts))
             if text:
-                msgs.append(Message(id=None, role=p["role"], text=text,
-                                    ts=(o.get("timestamp") or "")[:19]))
+                msgs.append(Message(id=p.get("id"), role=p["role"], text=text,
+                                    ts=o.get("timestamp"),
+                                    meta={"locator": {"kind": "byte_offset", "value": position}}))
         return Page(messages=msgs,
                     next_cursor={"kind": "offset", "value": new_offset},
                     has_more=False)

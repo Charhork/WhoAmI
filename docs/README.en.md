@@ -67,6 +67,8 @@ Run `python 99-meta/tools/demo.py`, then ask your AI software to use demo mode. 
 
 Use `INDEX.md` to find records and `AGENTS.md` for agent instructions. See [architecture](ARCHITECTURE.md).
 
+Search locally with `python 99-meta/tools/search.py <keywords>`. It scans Markdown and TXT and returns file paths and line numbers. `--source`, `--date`, `--since`, `--until`, and `--json` are available; dates match text in the path, current heading, or line and are not necessarily event dates. Health, identity, and fictional demo paths are excluded by default; use `--include-sensitive` or `--include-demo` only when appropriate. Other paths may also contain sensitive information. ZIPs, PDFs, and images must first be parsed.
+
 Reusable project skills live in `.agents/skills/`: onboarding and maintenance, chat import, web sync, and image reading. Clients that support this directory, including Codex and OpenCode, can discover them from the project. If the current session does not see them, reopen the project or start a new session.
 
 ## Sources and privacy

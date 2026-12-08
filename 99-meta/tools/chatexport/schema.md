@@ -1,59 +1,28 @@
-# 统一消息模型（Schema v1）
+# 对话与来源格式
 
-所有渠道最终都归一成这个结构，后面只写一套分流/检索逻辑。
+本机和官方导出适配器在内存中使用 `SessionRef`、`Message` 与 `Page`；豆包网页同步使用自己的读取流程，再输出同样的会话头和消息来源标记。当前没有独立的通用 JSON 数据库。
 
-## 会话对象
+## 会话
 
-```json
-{
-  "channel": "doubao | opencode | claude-code | codex | chatgpt | claude | gemini | kimi | deepseek",
-  "session_id": "平台内唯一 ID",
-  "title": "会话标题",
-  "created_at": "ISO8601 或 null",
-  "updated_at": "ISO8601 或 null",
-  "directory": "本地会话的工作目录（可选）",
-  "messages": []
-}
-```
+输出 Markdown 的头部包含渠道、会话 ID、消息数及 `whoami-markdown-v1` 格式标记。导入文件与原始导出是不同的东西：保留原件才能恢复未解析的内容。一个会话可能有多个全量或增量文件，不要覆盖已有文件。
 
-## 消息对象
+## 消息
 
-```json
-{
-  "id": "平台消息 ID（可选）",
-  "seq": 12,
-  "role": "user | assistant",
-  "text": "纯文本（保留换行，不含工具输出）",
-  "ts": "ISO8601 / epoch 秒（统一后）",
-  "meta": {"model": "..."}
-}
-```
-
-## 归一化规则
-
-1. **只保留 user / assistant 的文本**；工具调用、thinking、附件先丢弃（需要时在 meta 里记数量）
-2. **过滤系统注入**：`<environment_context>`、IDE 上下文、hook 提示等
-3. **时间统一**：毫秒 → 秒；字符串 → ISO8601
-4. **去重**：同一会话以平台消息 ID 为准；无 ID 时用 `(role, ts, text前80字)` 哈希
-5. **增量**：状态记录 `last_id` 或 `(mtime,size)` 签名，没变化就跳过
-
-## 输出 Markdown 模板
+每条消息保留原有 `### 用户` / `### 助手` 标题和文本，标题下的 HTML 注释记录来源：
 
 ```markdown
-# {title}
+### 用户 (2026-01-01T08:00:00Z)
 
-- 渠道: {channel}
-- 会话ID: {session_id}
-- 目录: {directory}
-- 消息数: {n}
+<!-- whoami-message: {"v":1,"source_message_id":"msg-1","locator":{"kind":"array_index","value":0},"source_timestamp":"2026-01-01T08:00:00Z","omitted_nontext_parts":0} -->
 
----
-
-### 用户 (2026-11-05 14:30)
-
-{text}
-
-### 助手 (2026-11-05 14:31)
-
-{text}
+示例文本
 ```
+
+- `source_message_id`：平台消息 ID；没有则为 `null`，不生成假 ID。
+- `locator`：原始文件内位置。当前可能是 JSONL 字节偏移、导出数组下标、ChatGPT 映射节点、OpenCode 消息 ID 或豆包平台索引；位置的有效范围取决于原文件是否改变。
+- `source_timestamp`：原始时间值，可能是字符串、数字或 `null`；消息标题时间可为展示格式。聊天时间不一定是事件发生时间。
+- `omitted_nontext_parts`：该适配器识别到的未提取非文本条目数，可能含重复引用；`null` 表示未知，零也不保证所有附件类型均已识别。
+
+旧 Markdown 没有这些标记仍可读取和检索；不修改旧文件，也不臆造来源。新格式只输出用户和助手的可读文本；未提取的内容需回查原件。ChatGPT 官方导出当前只沿当前节点向上读取对话分支；Claude 和 ChatGPT 的非文本部分只做有限提示，并非完整附件导出。豆包消息角色与内容依赖平台适配，可能随平台改版变化。
+
+导入和归档不自动等于事实确认。个人事实的记录字段见 `99-meta/templates/fact.md`，用户确认状态由 AI 遵守规则维护。

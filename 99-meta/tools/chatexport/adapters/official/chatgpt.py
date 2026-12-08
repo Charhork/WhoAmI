@@ -3,7 +3,7 @@
 支持 conversations.json 或包含它的 ZIP。结构是树，必须从 current_node 回溯。
 """
 import json, os, zipfile, tempfile
-from datetime import datetime
+from datetime import datetime, timezone
 
 from core.schema import Message, SessionRef
 
@@ -31,10 +31,10 @@ def _text_of(message):
 
 
 def _iso(ts):
-    if not ts:
+    if ts is None or ts == "":
         return None
     try:
-        return datetime.fromtimestamp(float(ts)).strftime("%Y-%m-%d %H:%M:%S")
+        return datetime.fromtimestamp(float(ts), timezone.utc).isoformat()
     except Exception:
         return None
 
@@ -56,13 +56,13 @@ def load(path):
                 node = mapping.get(nid)
                 if not node:
                     break
-                chain.append(node)
+                chain.append((nid, node))
                 nid = node.get("parent")
             chain.reverse()
         else:
-            chain = sorted(mapping.values(), key=lambda n: (n.get("message") or {}).get("create_time") or 0)
+            chain = sorted(mapping.items(), key=lambda pair: (pair[1].get("message") or {}).get("create_time") or 0)
         msgs = []
-        for node in chain:
+        for index, (node_id, node) in enumerate(chain):
             m = node.get("message")
             if not m:
                 continue
@@ -70,10 +70,16 @@ def load(path):
             if role not in ("user", "assistant"):
                 continue
             text = _text_of(m)
+            locator = {"kind": "mapping_node", "value": node_id} if node_id else {"kind": "branch_position", "value": index}
+            parts = (m.get("content") or {}).get("parts") or []
+            omitted = sum(not isinstance(p, str) for p in parts)
+            if not text and omitted:
+                text = "[非文本内容未提取，请查看原始导出]"
             if not text:
                 continue
             msgs.append(Message(id=m.get("id"), role=role, text=text,
-                                ts=_iso(m.get("create_time"))))
+                                ts=_iso(m.get("create_time")),
+                                meta={"locator": locator, "source_timestamp": m.get("create_time"), "omitted_nontext_parts": omitted}))
         out.append((SessionRef(id=cid, title=title,
                                created_at=_iso(conv.get("create_time")),
                                updated_at=_iso(conv.get("update_time"))), msgs))

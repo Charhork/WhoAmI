@@ -20,6 +20,8 @@ python 99-meta/tools/chatexport/chatexport.py import claude <导出文件或目�
 
 增量状态保存在 `state.json`，包含会话标题等信息，不应公开。只导出自己的数据；不要公开真实对话、登录态或密钥。相关边界见仓库的 `.github/SECURITY.md`。
 
+新导出的 Markdown 会记录渠道、会话 ID，以及可获取的消息 ID 或原始位置；旧文件不做迁移。导入以文本为主，并不保证保留所有附件或对话分支，务必保留原始导出。详情见[对话与来源格式](schema.md)。
+
 ## 文档
 
 - [平台支持与操作步骤](docs/PLATFORMS.md)

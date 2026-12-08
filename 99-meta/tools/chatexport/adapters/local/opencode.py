@@ -62,7 +62,8 @@ class OpencodeAdapter(Adapter):
                     text = _extract_text(mtype, d)
                     if not text:
                         continue
-                    msgs.append(Message(id=mid, role=mtype, text=text, ts=str(ts)))
+                    msgs.append(Message(id=mid, role=mtype, text=text, ts=str(ts) if ts is not None else None,
+                                        meta={"locator": {"kind": "message_id", "value": mid}}))
                 ids = [m.id for m in msgs if m.id]
                 if cursor and cursor.get("kind") == "message-id" and cursor.get("value") in ids:
                     idx = ids.index(cursor["value"])
@@ -88,7 +89,8 @@ class OpencodeAdapter(Adapter):
             if not text:
                 continue
             msgs.append(Message(id=mi.get("id"), role=role, text=text,
-                                ts=(mi.get("time") or {}).get("created")))
+                                ts=(mi.get("time") or {}).get("created"),
+                                meta={"locator": {"kind": "message_id", "value": mi.get("id")}}))
         ids = [m.id for m in msgs if m.id]
         if cursor and cursor.get("kind") == "message-id" and cursor.get("value") in ids:
             idx = ids.index(cursor["value"])

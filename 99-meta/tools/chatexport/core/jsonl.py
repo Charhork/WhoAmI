@@ -2,7 +2,7 @@
 import json
 
 
-def records(path, offset):
+def records(path, offset, include_offsets=False):
     with open(path, "rb") as source:
         source.seek(offset)
         complete_offset = offset
@@ -18,6 +18,6 @@ def records(path, offset):
                 if not raw.endswith(b"\n"):
                     break
                 raise ValueError(f"会话文件第 {start} 字节处的记录无效，请检查原文件：{path}") from exc
-            items.append(item)
+            items.append((item, start) if include_offsets else item)
             complete_offset = source.tell()
         return items, complete_offset

@@ -99,7 +99,8 @@ class Page:
 - 增量：`<id>-<title>-增量-YYYYMMDD-HHMM.md`
 - 只保留 `user`/`assistant` 文本；工具调用/thinking 丢弃
 - 过滤系统注入（`<environment_context>` 等）
-- 时间统一 ISO8601；缺失则留空
+- 保留来源时间及格式；能够无歧义转换时可同时输出 ISO8601，缺失则留空
+- Markdown 消息标记中保留平台消息 ID 或原始位置，以及可识别但未提取的非文本数量；不得虚构 ID
 - 标题清理文件系统非法字符
 
 ## 5. 测试要求
