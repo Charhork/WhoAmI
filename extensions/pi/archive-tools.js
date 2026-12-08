@@ -3,7 +3,7 @@ import path from 'node:path';
 import { Type } from 'typebox';
 import { inventory, isDemo, isSensitive, search } from '../../cli/search.js';
 
-const allowedRead = ['AGENTS.md', 'INDEX.md', 'system/rules/', 'system/templates/', '.agents/skills/', 'data/'];
+const allowedRead = ['AGENTS.md', 'INDEX.md', 'docs/CHANGELOG.md', 'docs/migrations/', 'system/rules/', 'system/templates/', '.agents/skills/', 'data/'];
 const writable = ['INDEX.md', 'data/00-inbox/', 'data/10-journal/', 'data/20-health/', 'data/30-life/',
   'data/35-plans/', 'data/40-projects/', 'data/45-learning/', 'data/50-knowledge/',
   'data/55-media/', 'data/60-wiki/', 'data/90-archive/'];
@@ -34,6 +34,21 @@ export function makeTools({ root, consent, isRemote, access }) {
     if (isRemote && !await consent(`${label}将发送到模型服务：\n${text}\n允许本次发送？`)) throw new Error('用户未允许发送档案内容');
   };
   return [
+    {
+      name: 'whoami_update', label: '更新项目',
+      description: '仅在用户明确要求更新 WhoAmI 时使用。检查上游，安全快进无冲突的项目更新并在项目外备份；遇到文件冲突或需要档案迁移时停止并报告。',
+      parameters: Type.Object({}),
+      async execute() {
+        if (access.demo) throw new Error('演示模式不能更新项目');
+        const { updateProject } = await import('../../cli/update.js');
+        const updated = await updateProject(root);
+        if (updated.conflicts?.length || updated.backupPath) {
+          try { await authorize('更新结果（包含本机路径）', JSON.stringify(updated)); }
+          catch { return result({ status: updated.status, message: '用户未允许向模型发送更新详情；请根据本机提示处理。' }); }
+        }
+        return result(updated);
+      }
+    },
     {
       name: 'whoami_demo_setup', label: '准备演示',
       description: '仅在演示模式下准备项目提供的虚构示例，不覆盖已有文件。',

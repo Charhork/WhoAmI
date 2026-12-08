@@ -214,7 +214,7 @@ test('会话调用受限档案工具并完成一轮模型对话', { skip: !exten
   const config = await loadChatConfig(root, { WHOAMI_CHAT_ENDPOINT: `http://127.0.0.1:${server.address().port}/v1/chat/completions`, WHOAMI_CHAT_MODEL: 'fake', WHOAMI_CHAT_API_KEY: 'fake' });
   const session = await createSession({ root, config, access: { sensitive: false, demo: false }, consent: async () => false });
   try {
-    assert.deepEqual(session.getActiveToolNames().sort(), ['whoami_archive_original', 'whoami_check', 'whoami_dedupe', 'whoami_demo_setup', 'whoami_import_local', 'whoami_import_official', 'whoami_inventory', 'whoami_read', 'whoami_search', 'whoami_semantic_search', 'whoami_write']);
+    assert.deepEqual(session.getActiveToolNames().sort(), ['whoami_archive_original', 'whoami_check', 'whoami_dedupe', 'whoami_demo_setup', 'whoami_import_local', 'whoami_import_official', 'whoami_inventory', 'whoami_read', 'whoami_search', 'whoami_semantic_search', 'whoami_update', 'whoami_write']);
     await session.prompt('我喜欢什么？');
     assert.match(session.getLastAssistantText(), /乌龙茶/);
     assert.equal(requests.length, 2);
