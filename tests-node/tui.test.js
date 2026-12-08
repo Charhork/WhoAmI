@@ -52,8 +52,9 @@ test('TUI 拒绝发送后不会调用远程模型，可继续对话并正常退�
   terminal.send('\r');
   await until(() => terminal.output.includes('已拒绝'));
   assert.equal(requests.length, 0);
+  const beforeSecond = terminal.output.length;
   terminal.send('第二条'); terminal.send('\n'); terminal.send('补充'); terminal.send('\r');
-  await until(() => (terminal.output.match(/允许？/g) || []).length >= 2);
+  await until(() => terminal.output.slice(beforeSecond).includes('本次 · a 始终允许'));
   terminal.send('y'); terminal.send('\r');
   await until(() => terminal.output.includes('测试回答'));
   assert.equal(requests.length, 1);
@@ -272,9 +273,81 @@ test('切换模型后，远程发送需要重新获得会话授权', { skip: !ru
   await until(() => terminal.output.includes('API 密钥')); terminal.send('\r');
   await until(() => terminal.output.includes('模型已更新'));
   terminal.send('第二条'); terminal.send('\r');
-  await until(() => terminal.output.includes('example.invalid/v1/chat/completions。允许？'));
+  await until(() => terminal.output.includes('example.invalid/v1/chat/completions'));
   terminal.send('\r'); await until(() => terminal.output.includes('已拒绝'));
   assert.equal(requests, 1);
+  terminal.send('/quit'); terminal.send('\r'); await running;
+});
+
+test('始终允许当前模型后重启不再询问，并可在界面撤销', { skip: !runTui }, async t => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'whoami-tui-permissions-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  await fs.mkdir(path.join(root, 'system/rules'), { recursive: true });
+  await fs.writeFile(path.join(root, 'AGENTS.md'), '规则');
+  await fs.writeFile(path.join(root, 'system/rules/first-run.md'), '规则');
+  let requests = 0;
+  const server = http.createServer((req, res) => {
+    requests++;
+    res.writeHead(200, { 'Content-Type': 'text/event-stream' });
+    const response = { id: 'test', object: 'chat.completion.chunk', model: 'fake', choices: [{ index: 0, delta: { role: 'assistant', content: `回答${requests}` }, finish_reason: 'stop' }] };
+    res.end(`data: ${JSON.stringify(response)}\n\ndata: [DONE]\n\n`);
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  const endpoint = `http://127.0.0.1:${server.address().port}/v1/chat/completions`;
+  const makeConfig = () => ({ endpoint, baseUrl: endpoint.slice(0, -'/chat/completions'.length), modelId: 'fake', key: '', isRemote: true });
+  const first = new FakeTerminal(), running = runTui({ root, terminal: first, config: makeConfig() });
+  await until(() => first.input); first.send('第一条'); first.send('\r');
+  await until(() => first.output.includes('始终允许')); first.send('a'); first.send('\r');
+  await until(() => first.output.includes('回答1')); first.send('/quit'); first.send('\r'); await running;
+  const second = new FakeTerminal(), restarted = runTui({ root, terminal: second, config: makeConfig() });
+  await until(() => second.input); second.send('第二条'); second.send('\r');
+  await until(() => second.output.includes('回答2')); assert.ok(!second.output.includes('允许？'));
+  second.send('/permissions'); second.send('\r'); await until(() => second.output.includes('每次会话询问'));
+  second.send('2'); second.send('\r'); await until(() => second.output.includes('已取消持久授权'));
+  second.send('第三条'); second.send('\r'); await until(() => second.output.includes('聊天及按需读取的个人档案会发送'));
+  second.send('\r'); await until(() => second.output.includes('已拒绝'));
+  assert.equal(requests, 2); second.send('/quit'); second.send('\r'); await restarted;
+});
+
+test('记住的授权不能自动授权不同模型', { skip: !runTui }, async t => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'whoami-tui-permissions-scope-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  await fs.mkdir(path.join(root, 'system/rules'), { recursive: true });
+  await fs.writeFile(path.join(root, 'AGENTS.md'), '规则');
+  await fs.writeFile(path.join(root, 'system/rules/first-run.md'), '规则');
+  const endpoint = 'https://example.invalid/v1/chat/completions';
+  await fs.writeFile(path.join(root, 'system/.cli-auth.json'), JSON.stringify({ version: 1, chat: [{ endpoint, model: 'old' }] }));
+  const terminal = new FakeTerminal(), config = { endpoint, baseUrl: 'https://example.invalid/v1', modelId: 'new', key: '', isRemote: true };
+  const running = runTui({ root, terminal, config });
+  await until(() => terminal.input); terminal.send('你好'); terminal.send('\r');
+  await until(() => terminal.output.includes('允许？')); terminal.send('\r');
+  await until(() => terminal.output.includes('已拒绝')); terminal.send('/quit'); terminal.send('\r'); await running;
+});
+
+test('权限文件损坏时可明确允许本次会话，不覆盖原文件', { skip: !runTui }, async t => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'whoami-tui-permissions-invalid-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  await fs.mkdir(path.join(root, 'system/rules'), { recursive: true });
+  await fs.writeFile(path.join(root, 'AGENTS.md'), '规则');
+  await fs.writeFile(path.join(root, 'system/rules/first-run.md'), '规则');
+  const file = path.join(root, 'system/.cli-auth.json'); await fs.writeFile(file, '{invalid');
+  let requests = 0;
+  const server = http.createServer((req, res) => {
+    requests++; res.writeHead(200, { 'Content-Type': 'text/event-stream' });
+    const response = { id: 'test', object: 'chat.completion.chunk', model: 'fake', choices: [{ index: 0, delta: { role: 'assistant', content: '本次回答' }, finish_reason: 'stop' }] };
+    res.end(`data: ${JSON.stringify(response)}\n\ndata: [DONE]\n\n`);
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  const endpoint = `http://127.0.0.1:${server.address().port}/v1/chat/completions`;
+  const terminal = new FakeTerminal(), config = { endpoint, baseUrl: endpoint.slice(0, -'/chat/completions'.length), modelId: 'fake', key: '', isRemote: true };
+  const running = runTui({ root, terminal, config });
+  await until(() => terminal.input); terminal.send('你好'); terminal.send('\r');
+  await until(() => terminal.output.includes('无法读取持久授权')); terminal.send('a'); terminal.send('\r');
+  await until(() => terminal.output.includes('仅允许本次会话'));
+  await until(() => terminal.output.includes('本次回答'));
+  assert.equal(requests, 1); assert.equal(await fs.readFile(file, 'utf8'), '{invalid');
   terminal.send('/quit'); terminal.send('\r'); await running;
 });
 

@@ -10,7 +10,7 @@ PRIVATE_DIRS = ("data/00-inbox/", "data/10-journal/", "data/20-health/", "data/3
                 "40-projects/", "45-learning/", "50-knowledge/", "55-media/", "60-wiki/", "90-archive/")
 PRIVATE_FILES = {"INDEX.md", "system/config.json", "system/tools/chatexport/state.json",
                  "system/tools/chatexport/core/watch-state.json", "system/embedding.json", "system/embedding-secret.json",
-                 "system/chat-model.json", "system/chat-secret.json", "99-meta/config.json",
+                 "system/chat-model.json", "system/chat-secret.json", "system/.cli-auth.json", "99-meta/config.json",
                  "99-meta/embedding.json", "99-meta/chat-model.json", "99-meta/chat-secret.json",
                  "99-meta/tools/chatexport/state.json", "99-meta/tools/chatexport/core/watch-state.json",
                  "system/tools/doubao/state.json", "99-meta/tools/doubao/state.json"}

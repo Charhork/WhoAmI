@@ -26,6 +26,7 @@
 | 浏览器登录态 | `system/tools/.browser/` | 否 |
 | 增量基线（含会话标题） | `system/tools/**/state.json` | 否 |
 | 模型密钥（明文） | `system/chat-secret.json`、`system/embedding-secret.json` | 默认忽略 |
+| 本机模型授权 | `system/.cli-auth.json` | 默认忽略 |
 | 模型配置和向量缓存 | `system/chat-model.json`、`system/embedding.json`、`system/cache/` | 默认忽略 |
 | 代码、规则、空模板 | 其余已跟踪文件 | 是 |
 

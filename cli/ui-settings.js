@@ -51,6 +51,29 @@ export async function setProjectName(root, name) {
   return value.project_name;
 }
 
+async function readPermissions(root) {
+  const directory = await systemDirectory(root), state = await readJson(path.join(directory, '.cli-auth.json'));
+  if (state.original !== null && (state.value.version !== 1 || !Array.isArray(state.value.chat) ||
+      state.value.chat.some(item => !item || typeof item !== 'object' || Array.isArray(item) ||
+        typeof item.endpoint !== 'string' || typeof item.model !== 'string'))) throw new Error('权限设置格式无效，请检查本机权限文件');
+  return { directory, ...state, entries: state.original === null ? [] : state.value.chat };
+}
+
+export async function hasChatPermission(root, { endpoint, modelId }) {
+  const state = await readPermissions(root);
+  return state.entries.some(item => item.endpoint === endpoint && item.model === modelId);
+}
+
+export async function setChatPermission(root, { endpoint, modelId }, allowed) {
+  if (typeof endpoint !== 'string' || !endpoint || typeof modelId !== 'string' || !modelId.trim() || typeof allowed !== 'boolean')
+    throw new Error('模型权限设置无效');
+  const state = await readPermissions(root);
+  const entries = state.entries.filter(item => item.endpoint !== endpoint || item.model !== modelId);
+  if (allowed) entries.push({ endpoint, model: modelId });
+  if (!allowed && state.original === null) return;
+  await saveJson(state.directory, '.cli-auth.json', state.original, { ...state.value, version: 1, chat: entries });
+}
+
 export async function getEmbeddingSettings(root) {
   const directory = await systemDirectory(root);
   const { value, original } = await readJson(path.join(directory, 'embedding.json'));

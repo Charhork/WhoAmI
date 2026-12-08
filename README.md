@@ -56,7 +56,7 @@ WhoAmI 是一套面向个人的 Wiki 和 AI 代理工作约定。你可以把日
 
 首次聊天时可以选择直接聊，或导入以前的对话。输入 `/import` 可查看入口；ChatGPT 和 Claude 可打开官方网页申请导出，下载 ZIP 后放到 `data/00-inbox/chats/`，再告诉助手导入。本机 Codex、Claude Code、OpenCode 对话也可以按需导入。
 
-终端界面支持多行输入、滚动和流式回复：Enter 发送，Shift+Enter 或 Ctrl+J 换行，PageUp / PageDown 滚动，Ctrl+C 中断或退出。使用远程聊天模型时，每次会话首次发送前确认一次：聊天上下文及按需读取的档案可能发送给该模型；切换模型后重新确认。对话默认不保存；使用 `npm start -- --save` 保存到 Git 忽略的 `system/pi-sessions/`，使用 `npm start -- --resume` 继续最近的会话。`/demo` 进入隔离的演示模式，`/normal` 返回；`/sensitive 问题` 明确允许本轮查询健康或身份资料，`/semantic 问题` 明确启用语义检索。写入状态或画像前需要确认内容。
+终端界面支持多行输入、滚动和流式回复：Enter 发送，Shift+Enter 或 Ctrl+J 换行，PageUp / PageDown 滚动，Ctrl+C 中断或退出。使用远程聊天模型时，首次发送前可选择本次允许或始终允许；后者只对当前接口和模型生效，并保存于本机。可用 `/permissions` 查看或取消。聊天上下文及按需读取的档案会发送给所选模型；远程 embedding 和档案写入仍遵循各自的确认规则。对话默认不保存；使用 `npm start -- --save` 保存到 Git 忽略的 `system/pi-sessions/`，使用 `npm start -- --resume` 继续最近的会话。`/demo` 进入隔离的演示模式，`/normal` 返回；`/sensitive 问题` 明确允许本轮查询健康或身份资料，`/semantic 问题` 明确启用语义检索。写入状态或画像前需要确认内容。
 
 Pi 终端助手提供受限档案工具，可在确认后导入收集箱中的 ChatGPT / Claude 官方导出或本机会话。网页同步还未接入 Pi。项目的日常工作流可按需读取，但涉及尚未迁移的命令需要使用原有工具。
 
@@ -189,7 +189,7 @@ python system/tools/backup.py verify <备份.zip>
 python system/tools/backup.py restore <备份.zip> <尚不存在的目录>
 ```
 
-备份包含个人数据目录、索引、规则、项目 skill、部分本机配置和导入状态；Node 版还包含可选保存的 Pi 会话。不包含聊天模型配置 `system/chat-model.json`、聊天密钥 `system/chat-secret.json`、embedding 密钥 `system/embedding-secret.json`、工具代码、虚拟环境或浏览器登录态。恢复到新目录后，可将数据按需合并到新的项目副本。
+备份包含个人数据目录、索引、规则、项目 skill、部分本机配置和导入状态；Node 版还包含可选保存的 Pi 会话。不包含聊天模型配置 `system/chat-model.json`、聊天密钥 `system/chat-secret.json`、embedding 密钥 `system/embedding-secret.json`、本机模型授权 `system/.cli-auth.json`、工具代码、虚拟环境或浏览器登录态。恢复到新目录后，可将数据按需合并到新的项目副本。
 
 ## 项目文档
 

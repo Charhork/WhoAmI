@@ -3,7 +3,7 @@ import { Container, Editor, Input, Markdown, ProcessTerminal, ScrollView, Text, 
 import { createSession, loadChatConfig } from './session.js';
 import { configureFirstRun } from '../../cli/onboarding.js';
 import { openExportGuide } from '../../cli/export-guide.js';
-import { getProjectName, setProjectName, getEmbeddingSettings, setEmbeddingSettings } from '../../cli/ui-settings.js';
+import { getProjectName, setProjectName, getEmbeddingSettings, setEmbeddingSettings, hasChatPermission, setChatPermission } from '../../cli/ui-settings.js';
 import { loadEmbeddingConfig, indexStatus, buildIndex } from '../../cli/semantic.js';
 
 const color = (code, value) => `\x1b[${code}m${value}\x1b[0m`;
@@ -19,6 +19,7 @@ const toolNames = { whoami_read: '读取档案', whoami_search: '搜索档案', 
 const commands = [
   { value: '/model', description: '设置模型' }, { value: '/help', description: '查看命令' },
   { value: '/name', description: '修改项目名称' }, { value: '/embedding', description: '设置语义检索' },
+  { value: '/permissions', description: '管理模型权限' },
   { value: '/import', description: '导入历史对话' },
   { value: '/demo', description: '进入演示' }, { value: '/normal', description: '返回个人档案' },
   { value: '/sensitive', description: '查询健康或身份资料' }, { value: '/semantic', description: '语义检索' },
@@ -68,10 +69,12 @@ export async function runTui({ root, config, persistence = 'memory', terminal = 
   const updateHeader = () => header.setText(`${bold(` ${safe(projectName)} `)} ${dim('│')} ${access.demo ? '演示模式' : '个人档案'} ${dim('│')} ${safe(config.modelId)} ${dim('│')} ${config.isRemote ? '远程模型' : '本机模型'}`);
   const setStatus = value => { status.setText(value ? dim(` ${safe(value)}`) : ''); refresh(); };
 
-  const consent = question => new Promise(resolve => {
+  const consent = (question, { remember = false } = {}) => new Promise(resolve => {
     if (closed || pendingConsent) { resolve(false); return; }
     add(`\n${question}\n`, x => color('33', x));
-    const input = new Input({ prompt: '允许？[y/N] ', placeholder: '输入 y 同意，直接回车拒绝' });
+    const input = new Input(remember
+      ? { prompt: '允许？[y/a/N] ', placeholder: 'y 本次 · a 始终允许 · 回车拒绝' }
+      : { prompt: '允许？[y/N] ', placeholder: '输入 y 同意，直接回车拒绝' });
     const finish = allowed => {
       if (!pendingConsent) return;
       pendingConsent = undefined;
@@ -82,7 +85,10 @@ export async function runTui({ root, config, persistence = 'memory', terminal = 
       resolve(allowed);
     };
     pendingConsent = finish;
-    input.onSubmit = answer => finish(/^(?:y|yes|是)$/i.test(answer.trim()));
+    input.onSubmit = answer => {
+      const choice = answer.trim();
+      finish(remember && /^(?:a|always|始终)$/i.test(choice) ? 'always' : /^(?:y|yes|是)$/i.test(choice));
+    };
     input.onEscape = () => finish(false);
     inputArea.clear(); inputArea.addChild(input); tui.setFocus(input);
     setStatus('请查看上方内容；可用 PageUp / PageDown 滚动。');
@@ -159,7 +165,17 @@ export async function runTui({ root, config, persistence = 'memory', terminal = 
         return;
       }
       if (question === '/' || question === '/help') {
-        add('命令：/model 模型 · /name 名称 · /embedding 语义检索 · /import 导入 · /demo 演示 · /normal 返回 · /sensitive 问题 · /semantic 问题 · /quit 退出', dim);
+        add('命令：/model 模型 · /name 名称 · /permissions 权限 · /embedding 语义检索 · /import 导入 · /demo 演示 · /normal 返回 · /sensitive 问题 · /semantic 问题 · /quit 退出', dim);
+        return;
+      }
+      if (question === '/permissions') {
+        if (!config.isRemote) { add('当前使用本机模型，无需远程聊天授权。', dim); return; }
+        const allowed = await hasChatPermission(root, config);
+        add(`当前模型：${config.modelId}\n接口：${config.endpoint}\n持久授权：${allowed ? '已开启' : '未开启'}\n开启后，聊天及按需读取的档案会发送到该模型。`, dim);
+        const action = await askField('1 始终允许此模型 · 2 每次会话询问 · 回车取消：');
+        if (action === '1') { await setChatPermission(root, config, true); access.remoteAllowed = true; add('已始终允许当前模型。', green); }
+        else if (action === '2') { await setChatPermission(root, config, false); access.remoteAllowed = false; add('已取消持久授权。', green); }
+        else if (action) throw new Error('请选择 1 或 2');
         return;
       }
       if (question === '/name') {
@@ -229,7 +245,17 @@ export async function runTui({ root, config, persistence = 'memory', terminal = 
       access.sensitive = !access.demo && (explicitSensitive || /健康|身体|症状|就医|病|药|体检|过敏|血压|血糖|血脂|心率|睡眠|疫苗|治疗|诊断|化验|身份证|护照|证件|身份信息/.test(question));
       add(`\n你\n${question}`, bold);
       if (config.isRemote && !access.remoteAllowed) {
-        if (!await consent(`本次会话的聊天及按需读取的个人档案会发送到 ${config.endpoint}。允许？`)) return;
+        let remembered = false;
+        try { remembered = await hasChatPermission(root, config); }
+        catch { add('无法读取持久授权，本次需要确认。', dim); }
+        if (!remembered) {
+          const decision = await consent(`聊天及按需读取的个人档案会发送到 ${config.endpoint}。允许？`, { remember: true });
+          if (!decision) return;
+          if (decision === 'always') {
+            try { await setChatPermission(root, config, true); }
+            catch { add('无法保存持久授权，已改为仅允许本次会话。', dim); }
+          }
+        }
         access.remoteAllowed = true;
       }
       currentAnswer = undefined; setStatus('正在思考…');
