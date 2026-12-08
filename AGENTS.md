@@ -15,7 +15,11 @@
 
 ## 第一次使用
 
-第一次打开这个文件夹时，**先读 `system/rules/first-run.md`**，按里面的步骤建档；不要跳过建档直接开始日常记录。
+全新档案首次使用时，**先读 `system/rules/first-run.md`**，按里面的步骤建档；不要跳过建档直接开始日常记录。已有档案更新项目、迁移目录或在新设备打开时不是首次建档；先保留和核对已有资料，不要重置画像或重复导入。
+
+## 更新已有档案
+
+用户要求更新项目或同步公开仓库时，先读 `system/rules/update-existing.md`。更新前先在项目外完整备份，保护已跟踪和被忽略的个人资料、配置及导入状态；有冲突时保留双方并处理，不要用强制命令覆盖或清理。拉取公开代码不等于允许上传个人内容。
 
 ## 目录
 
@@ -86,6 +90,7 @@
 | 场景 | 读这个 |
 |---|---|
 | 第一次建档 | `system/rules/first-run.md` |
+| 更新已有档案、拉取公开项目 | `system/rules/update-existing.md` |
 | 导入聊天记录、判断什么该入库 | `system/rules/import-and-classify.md` |
 | 被问"什么情况 / 为什么 / 要不要紧" | `system/rules/answer-style.md` |
 | 同步平台记录、跑工具 | `system/rules/sync-and-tools.md` |

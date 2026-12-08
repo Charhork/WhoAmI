@@ -55,7 +55,9 @@ Run `node bin/whoami.js demo`, then ask your AI software to use demo mode. Ficti
 
 ### Migrating from an older version
 
-Back up your files first. Run `python system/tools/migrate_data.py` to preview copying legacy root-level data into `data/` and local settings, import state, logs and reports from `99-meta/` into `system/`; add `--apply` to copy. Originals remain in place; conflicting files are never overwritten. Browser sessions are not copied, so web sync may require signing in again. Links in old records are not rewritten.
+Before updating, copy the entire project folder, including hidden and ignored files, local configuration and Git metadata, to a new location outside the project and verify the copy. Some archive templates are tracked by Git, so `.gitignore` alone does not protect personal edits. Follow the [existing archive update instructions](../system/rules/update-existing.md); do not restart onboarding or upload personal data when updating.
+
+If legacy numbered directories or `99-meta/` are in the project root, run `node bin/whoami.js migrate` to preview copying them into `data/` and `system/`; add `--apply` only after reviewing the result. Originals remain in place; conflicting files are never overwritten. Browser sessions are not copied, so web sync may require signing in again. Links in old records are not rewritten.
 
 ## Data structure
 

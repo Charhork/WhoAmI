@@ -1,6 +1,6 @@
 ---
 name: whoami-workflows
-description: 用户要求首次建档、总结日常、整理收集箱或检查 WhoAmI 档案结构时使用。
+description: 用户要求首次建档、更新已有档案、总结日常、整理收集箱或检查 WhoAmI 档案结构时使用。
 ---
 
 # WhoAmI 常用工作流
@@ -10,6 +10,10 @@ description: 用户要求首次建档、总结日常、整理收集箱或检查 
 ## 首次建档
 
 读取 `system/rules/first-run.md`，先盘点来源，再列候选事实供用户确认；不要凭空填写身份信息。演示数据只用于演示画像。
+
+## 更新已有档案
+
+读取 `system/rules/update-existing.md`；先备份并检查本地状态，再按规则更新和迁移。保留原有资料和导入状态，不重做首次建档，不上传个人内容。
 
 ## 总结日常
 
