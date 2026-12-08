@@ -108,6 +108,18 @@ Git 用户可运行 `git config core.hooksPath .githooks` 启用提交前检查�
 
 导入工具负责拆分对话，不会自行判断个人事实；由 AI 依照规则进行分类并由你确认。完成整理后，可用 `python 99-meta/tools/chatexport/chatexport.py archive chatgpt <原文件路径>` 保存原件副本，目录会自动创建，来源文件不会被删除。
 
+首次建档会先生成候选清单供你确认；确认后才写入个人状态。导入前可加 `--dry-run` 预览，导入时逐会话显示处理结果。更多说明见[对话导出工具](99-meta/tools/chatexport/README.md)。
+
+本地备份示例（备份文件包含个人资料，请保存在项目目录之外并妥善保管）：
+
+```bash
+python 99-meta/tools/backup.py create <项目外的新备份.zip>
+python 99-meta/tools/backup.py verify <备份.zip>
+python 99-meta/tools/backup.py restore <备份.zip> <尚不存在的目录>
+```
+
+备份包含个人数据目录、索引、规则、项目 skill 和导入状态，不包含工具代码、虚拟环境或浏览器登录态。恢复前先验证；恢复到新目录后，可将数据按需合并到新的项目副本。
+
 ## 项目文档
 
 - [贡献指南](.github/CONTRIBUTING.md) · [安全问题报告](.github/SECURITY.md)

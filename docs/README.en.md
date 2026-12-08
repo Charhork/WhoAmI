@@ -77,6 +77,8 @@ The project itself has no hosted storage or telemetry. If your AI software uses 
 
 **Keep personal data and its Git history out of public repositories.** Changes to already tracked templates can still be committed even if a `.gitignore` rule matches them. See the [security policy](../.github/SECURITY.md).
 
+For local backups, run `python 99-meta/tools/backup.py create <new-backup.zip>` with a destination outside the project, then use `verify <backup.zip>` or `restore <backup.zip> <new-directory>`. The backup contains personal data, the index, rules, project skills and import state; it excludes tool code and browser login data. The restore directory must not already exist.
+
 ## Project documents
 
 [Contributing](../.github/CONTRIBUTING.md) · [Security](../.github/SECURITY.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md) · [Chat export](../99-meta/tools/chatexport/README.md)

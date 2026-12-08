@@ -26,6 +26,7 @@
 99-meta/tools/chatexport/state.json
 99-meta/tools/chatexport/core/watch-state.json
 99-meta/tools/**/.state-*.tmp
+99-meta/tools/**/*.lock
 
 # 日志与缓存
 99-meta/logs/*.log

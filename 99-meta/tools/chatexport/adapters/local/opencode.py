@@ -55,8 +55,10 @@ class OpencodeAdapter(Adapter):
                 for mid, mtype, ts, data in rows:
                     try:
                         d = json.loads(data)
-                    except Exception:
-                        continue
+                    except (ValueError, TypeError) as exc:
+                        raise ValueError(f"OpenCode 会话 {ref.id} 的消息 {mid} 无法解析；进度未更新，请检查原数据库") from exc
+                    if not isinstance(d, dict):
+                        raise ValueError(f"OpenCode 会话 {ref.id} 的消息 {mid} 格式无效；进度未更新")
                     text = _extract_text(mtype, d)
                     if not text:
                         continue
@@ -70,7 +72,7 @@ class OpencodeAdapter(Adapter):
                             has_more=False)
 
         # 兜底：旧会话/旧库仍走 CLI
-        p = subprocess.run(f"opencode export {ref.id}", shell=True, capture_output=True)
+        p = subprocess.run(["opencode", "export", ref.id], capture_output=True)
         raw = p.stdout.decode("utf-8", "replace")
         if not raw.strip():
             raise RuntimeError((p.stderr or b"").decode("utf-8", "replace")[:200])

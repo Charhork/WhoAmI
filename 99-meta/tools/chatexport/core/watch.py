@@ -60,7 +60,6 @@ def run(watch_dir, work, once=False, interval=5):
     os.makedirs(processed, exist_ok=True)
     seen_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "watch-state.json")
     state = StateStore(seen_path)
-    seen = state.data
     print(f"监听：{watch_dir}（Ctrl+C 退出）")
     while True:
         files = []
@@ -68,7 +67,7 @@ def run(watch_dir, work, once=False, interval=5):
             files += glob.glob(os.path.join(watch_dir, ext))
         for path in files:
             sig = f"{os.path.getmtime(path)}:{os.path.getsize(path)}"
-            if seen.get(path) == sig:
+            if state.data.get(path) == sig:
                 continue
             platform = detect(path)
             if not platform:
@@ -78,7 +77,7 @@ def run(watch_dir, work, once=False, interval=5):
                 n = import_file(dst, platform, work)
                 if f"{os.path.getmtime(path)}:{os.path.getsize(path)}" != sig:
                     raise ValueError("导入期间原文件发生变化，稍后重试")
-                seen[path] = sig
+                state.data[path] = sig
                 state.save()
                 print(f"[{datetime.now():%H:%M:%S}] {platform}: 导入 {n} 个会话 -> {os.path.basename(dst)}")
             except Exception as e:
