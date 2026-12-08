@@ -27,7 +27,8 @@ def initial_level(question, source=None, exact_date=None, since=None, until=None
 
 
 def retrieve(root, question, terms, alternate=(), level="auto", source=None, exact_date=None,
-             since=None, until=None, include_sensitive=False, include_demo=False, limit=20):
+             since=None, until=None, include_sensitive=False, include_demo=False, limit=20,
+             semantic=False, allow_remote=False):
     if level not in ("auto", "quick", "detail", "deep"):
         raise ValueError("未知检索层级")
     if not question.strip():
@@ -36,6 +37,10 @@ def retrieve(root, question, terms, alternate=(), level="auto", source=None, exa
         raise ValueError("至少需要一个非空关键词")
     if limit < 1:
         raise ValueError("结果数量必须大于零")
+    config = None
+    if semantic:
+        import embedding
+        config = embedding.load_config(root, allow_remote)
     alternatives = [terms] + [[word] for word in alternate if word.strip()]
     first = initial_level(question, source, exact_date, since, until) if level == "auto" else level
     order = ["quick", "detail", "deep"]
@@ -61,6 +66,22 @@ def retrieve(root, question, terms, alternate=(), level="auto", source=None, exa
                 if problem not in errors:
                     errors.append(problem)
             capped = capped or reached
+        if semantic and len(found) < limit:
+            hits, problems, reached = embedding.rank(root, question, LEVELS[stage], config,
+                                                       include_sensitive, include_demo, source,
+                                                       exact_date, since, until, limit)
+            for hit in hits:
+                key = (hit["path"], hit["line"])
+                if key not in seen:
+                    found.append(hit)
+                    seen.add(key)
+                    if len(found) >= limit:
+                        capped = True
+                        break
+            for problem in problems:
+                if problem not in errors:
+                    errors.append(problem)
+            capped = capped or reached
         attempted.append({"level": stage, "matches": len(found), "read_errors": len(errors)})
         if found or stage == stages[-1]:
             return {"level": stage, "attempted": attempted, "results": found,
@@ -68,12 +89,14 @@ def retrieve(root, question, terms, alternate=(), level="auto", source=None, exa
                     "evidence_review_required": True,
                     "all_selected_text_scopes_scanned": stage == "deep" and not capped and not errors,
                     "scope_is_partial": True,
-                    "notice": "关键词结果需回查上下文、时效和来源；未纳入压缩包、图片、PDF，不能保证找全。"}
+                    "semantic_enabled": semantic,
+                    "notice": "检索结果需回查上下文、时效和来源；未纳入压缩包、图片、PDF，不能保证找全。"}
 
 
 def main():
-    if hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(encoding="utf-8")
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8")
     p = argparse.ArgumentParser(description="分层本地检索；匹配后仍需 AI 读取原文并判断证据")
     p.add_argument("terms", nargs="+", help="同一行必须包含的关键词")
     p.add_argument("--question", required=True, help="用户的问题，用于选择检索层级")
@@ -85,6 +108,8 @@ def main():
     p.add_argument("--until", help="日期范围终点")
     p.add_argument("--include-sensitive", action="store_true")
     p.add_argument("--include-demo", action="store_true")
+    p.add_argument("--semantic", action="store_true", help="使用用户配置的本地或远程 embedding 检索")
+    p.add_argument("--allow-remote", action="store_true", help="确认向配置的远程服务发送问题和索引段落")
     p.add_argument("--limit", type=int, default=20)
     args = p.parse_args()
     for value in (args.date, args.since, args.until):
@@ -100,8 +125,8 @@ def main():
     try:
         result = retrieve(search.ROOT, args.question, args.terms, args.alternate, args.level,
                           args.source, args.date, args.since, args.until, args.include_sensitive,
-                          args.include_demo, args.limit)
-    except ValueError as exc:
+                          args.include_demo, args.limit, args.semantic, args.allow_remote)
+    except (ValueError, RuntimeError) as exc:
         p.error(str(exc))
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 1 if result["errors"] else 0

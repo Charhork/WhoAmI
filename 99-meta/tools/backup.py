@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 DIRS = ("00-inbox", "10-journal", "20-health", "30-life", "35-plans", "40-projects",
         "45-learning", "50-knowledge", "55-media", "60-wiki", "90-archive",
         "99-meta/rules", "99-meta/templates", "99-meta/logs", "99-meta/reports", ".agents/skills")
-FILES = ("INDEX.md", "AGENTS.md", "99-meta/config.json", "99-meta/tools/chatexport/state.json",
+FILES = ("INDEX.md", "AGENTS.md", "99-meta/config.json", "99-meta/embedding.json", "99-meta/tools/chatexport/state.json",
          "99-meta/tools/chatexport/core/watch-state.json")
 MANIFEST = "whoami-backup-manifest.json"
 

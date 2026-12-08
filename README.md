@@ -91,6 +91,7 @@ python 99-meta/tools/demo.py
 | `45-learning/`、`50-knowledge/`、`55-media/` | 学习、原始资料与阅读记录 |
 | `60-wiki/` | 画像、决策、攻略和问答 |
 | `99-meta/` | 规则与工具 |
+| `app/` | 可选的本地设置界面代码 |
 
 从 `INDEX.md` 查找记录；AI 的工作约定见 `AGENTS.md`。详见[架构说明](docs/ARCHITECTURE.md)。
 
@@ -106,7 +107,19 @@ python 99-meta/tools/retrieve.py 跳槽 --question "我上次换工作时考虑�
 
 结果给出路径和行号，可通过 `--source` 匹配文件路径或开头的来源信息；`--date`、`--since`、`--until` 仅匹配路径、当前标题或匹配行中的日期文本，不自动判断事件时间。无日期的内容不会出现在日期筛选结果中。默认优先扫描 Wiki 和台账，仅搜索 Markdown / TXT，ZIP、图片和 PDF 等需先解析；结果只表示文字匹配，不表示内容已经确认。默认不搜索 `20-health/` 和 `30-life/identity/`，主动查询相关内容时可加 `--include-sensitive`；虚构示例和演示画像默认排除，演示时可加 `--include-demo`。其他目录的聊天原文也可能包含敏感信息。
 
-`retrieve.py` 使用问题中的显式线索及关键词分层查找；自动模式无结果时扩大范围。有结果也需由 AI 核对并决定是否继续深入。`--alternate` 可指定其他关键词表达；当前未内置语义检索模型。
+`retrieve.py` 使用问题中的显式线索及关键词分层查找；自动模式无结果时扩大范围。有结果也需由 AI 核对并决定是否继续深入。`--alternate` 可指定其他关键词表达。需要最新目录时，运行 `python 99-meta/tools/directory_index.py --json`；它实时扫描，不自动修改 `INDEX.md` 的待办或人工内容。
+
+### 可选：配置语义检索
+
+默认不安装或启动 embedding 模型，也不下载模型或连接远程服务。可按需配置本地 Sentence Transformers 模型或兼容 OpenAI embeddings 接口的远程服务；本地的依赖与模型都由用户主动安装和下载。远程密钥放在 `api_key_env` 指定的环境变量中，不要写进配置文件。
+
+如果希望用页面配置，可自行安装 Node.js 18 或更新版本，在项目目录运行 `node app/server.js`，打开终端给出的本机地址。页面可以保存模型配置、按需测试连接；普通使用无需 Node.js。详见[本地设置页](app/README.md)。
+
+```bash
+python 99-meta/tools/retrieve.py 跳槽 --question "我换工作时考虑过什么？" --semantic --allow-remote
+```
+
+示例适用于远程服务：`--allow-remote` 表示同意本次把问题和选中范围内新增或变更的文本段落发送给配置的服务，可能产生费用；配置本身不会触发上传。默认排除健康、身份和演示目录，其他聊天内容也可能敏感。只有用户当次明确同意时，AI 才能启用远程检索。本地检索不需要 `--allow-remote`。详细配置、用户主动下载、缓存及更新规则见[embedding 说明](99-meta/tools/EMBEDDING.md)。
 
 项目级 skill 位于 `.agents/skills/`，包含建档与整理、对话导入、网页同步和图片读取流程。支持该目录的客户端（如 Codex 和 OpenCode）可在打开项目后使用这些 skill；如当前会话未识别，重新打开项目或启动新会话。
 

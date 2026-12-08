@@ -45,6 +45,8 @@ runtime/
 
 # 用户自己的配置
 99-meta/config.json
+99-meta/embedding.json
+99-meta/cache/
 
 # 本机 OpenCode 专用配置；跨代理 skill 放在 .agents/skills/
 .opencode/

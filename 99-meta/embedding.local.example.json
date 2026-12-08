@@ -1,0 +1,9 @@
+{
+  "provider": "sentence-transformers",
+  "model": "runtime/models/your-model",
+  "device": "cpu",
+  "revision": "1",
+  "batch_size": 16,
+  "max_chunk_chars": 1200,
+  "min_score": 0.0
+}

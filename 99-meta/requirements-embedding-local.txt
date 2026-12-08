@@ -1,0 +1,2 @@
+# 可选：仅用户选择本地语义模型时自行安装；可能下载较大的依赖（含 PyTorch）。
+sentence-transformers>=3.0

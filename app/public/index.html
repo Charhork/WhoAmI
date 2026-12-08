@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>语义检索设置 · WhoAmI</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark">W</span><span>WhoAmI<small>PERSONAL WIKI</small></span></div>
+      <div class="side-label">设置</div>
+      <div class="side-item"><span class="side-icon">✦</span> 语义检索</div>
+      <div class="side-note"><span class="status-dot"></span> 仅在本机运行</div>
+    </aside>
+    <main class="main">
+      <header class="topbar"><span>设置 <span class="slash">/</span> 语义检索</span><span class="local-badge"><span class="status-dot"></span> 本地设置页</span></header>
+      <div class="content">
+        <div class="eyebrow">RETRIEVAL SETTINGS</div>
+        <h1>让检索更懂你的意思</h1>
+        <p class="intro">选择一个 embedding 服务，帮助 WhoAmI 找到意思相近的记录。默认不启用模型，也不会自动联网。</p>
+        <div id="alert" role="status" aria-live="polite" class="alert" hidden></div>
+        <form id="settings" novalidate>
+          <section class="card">
+            <div class="card-heading"><div><div class="section-number">01 <span>模型方式</span></div><h2>选择运行方式</h2><p>两种方式都需要你主动配置和使用。</p></div><span class="tag">可选功能</span></div>
+            <div class="choices" role="radiogroup" aria-label="模型运行方式">
+              <label class="choice"><input type="radio" name="provider" value="openai-compatible"><span class="choice-body"><span class="choice-top"><span class="choice-symbol">↗</span><span class="radio-dot"></span></span><strong>远程接口</strong><small>使用你选择的兼容服务。检索时需明确授权发送内容。</small></span></label>
+              <label class="choice"><input type="radio" name="provider" value="sentence-transformers"><span class="choice-body"><span class="choice-top"><span class="choice-symbol">⌘</span><span class="radio-dot"></span></span><strong>本地模型</strong><small>使用自己下载的模型，文本在本机处理。</small></span></label>
+            </div>
+          </section>
+          <section class="card">
+            <div class="card-heading"><div><div class="section-number">02 <span>连接配置</span></div><h2 id="details-title">远程接口</h2><p id="details-description">填写服务商提供的接口地址和 embedding 模型名。</p></div></div>
+            <div id="remote-fields" class="fields">
+              <label><span>接口地址 <span class="required">*</span></span><input id="endpoint" name="endpoint" type="url" placeholder="https://your-provider.com/v1/embeddings" autocomplete="off"><small>需要兼容 OpenAI embeddings 格式，远程地址请使用 HTTPS。</small></label>
+              <label><span>模型名称 <span class="required">*</span></span><input id="remote-model" type="text" placeholder="例如 text-embedding-3-small" autocomplete="off"></label>
+              <label>密钥环境变量<input id="api-key-env" name="api_key_env" type="text" placeholder="WHOAMI_EMBEDDING_API_KEY" autocomplete="off"><small id="key-status">仅填写变量名；密钥不会显示或保存到配置。</small></label>
+              <details class="help"><summary>如何设置环境变量？</summary><p>在启动设置页的终端中设置变量，再运行 <code>node app/server.js</code>。请将下面的占位内容替换为自己的密钥，不要提交到仓库。</p><span>Windows PowerShell</span><code>$env:WHOAMI_EMBEDDING_API_KEY = "你的密钥"</code><span>macOS / Linux</span><code>export WHOAMI_EMBEDDING_API_KEY="你的密钥"</code></details>
+            </div>
+            <div id="local-fields" class="fields" hidden>
+              <label><span>本地模型目录 <span class="required">*</span></span><input id="local-model" type="text" placeholder="runtime/models/your-model" autocomplete="off"><small>请先自行安装可选依赖并下载模型；此页面不会自动下载。</small></label>
+              <label>计算设备<select id="device"><option value="cpu">CPU</option><option value="mps">Apple Silicon · MPS</option><option value="cuda">NVIDIA · CUDA</option></select><small>不确定时选择 CPU。</small></label>
+              <details class="help"><summary>如何下载本地模型？</summary><p>在项目目录用与设置页相同的 Python 环境安装可选依赖，并选择兼容 Sentence Transformers 的模型。依赖和模型可能占用较多空间。</p><code>python -m pip install -r 99-meta/requirements-embedding-local.txt</code><code>python 99-meta/tools/embedding.py download-model --repo 组织名/模型名 --destination runtime/models/模型目录</code><p>下载完成后，将模型目录填到上方。macOS / Linux 的 .venv 需先激活；Windows 便携 Python 可使用 runtime\python\python.exe。</p></details>
+            </div>
+            <details class="advanced"><summary>高级选项 <span>＋</span></summary><div class="advanced-grid"><label>批量大小<input id="batch-size" type="number" min="1" max="64" step="1"></label><label>段落长度<input id="max-chars" type="number" min="100" max="8000" step="1"></label><label>相似度阈值<input id="min-score" type="number" min="-1" max="1" step="0.05"></label><label>版本标记<input id="revision" type="text" autocomplete="off"></label></div><p>更换同名模型的内容时，修改版本标记以重新生成向量。</p></details>
+          </section>
+          <section class="actions-card"><div class="actions-copy"><strong>准备好之后</strong><span id="test-explainer">测试会向接口发送固定测试文字，不会发送你的档案，可能产生费用。</span></div><div class="actions"><button id="test" type="button" class="button secondary" disabled>测试连接</button><button id="save" type="submit" class="button primary">保存设置 <span>→</span></button></div></section>
+          <div id="result" role="status" aria-live="polite" class="result" hidden></div>
+        </form>
+        <footer>你的档案仍保存在本地。远程语义检索需要你每次明确同意。</footer>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
