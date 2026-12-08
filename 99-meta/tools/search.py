@@ -25,7 +25,7 @@ def demo(rel):
 
 
 def search(root, terms, source=None, date=None, include_sensitive=False, limit=20,
-           since=None, until=None, include_demo=False):
+           since=None, until=None, include_demo=False, scopes=None):
     root = Path(root)
     terms = [term.casefold() for term in terms if term]
     if not terms:
@@ -33,11 +33,12 @@ def search(root, terms, source=None, date=None, include_sensitive=False, limit=2
     if limit < 1:
         raise ValueError("结果数量必须大于零")
     results, errors = [], []
-    for scope in SCOPES:
+    for scope in SCOPES if scopes is None else scopes:
         base = root / scope
-        if not base.is_dir() or base.is_symlink() or (sensitive(scope) and not include_sensitive):
+        if not base.exists() or base.is_symlink() or (sensitive(scope) and not include_sensitive):
             continue
-        for directory, dirs, files in os.walk(base, followlinks=False):
+        walks = [(str(base.parent), [], [base.name])] if base.is_file() else os.walk(base, followlinks=False)
+        for directory, dirs, files in walks:
             dirs[:] = sorted(d for d in dirs if not (Path(directory) / d).is_symlink() and
                              (include_sensitive or not sensitive((Path(directory) / d).relative_to(root).as_posix())) and
                              (include_demo or not demo((Path(directory) / d).relative_to(root).as_posix())))
@@ -96,6 +97,8 @@ def search(root, terms, source=None, date=None, include_sensitive=False, limit=2
 
 
 def main():
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     p = argparse.ArgumentParser(description="搜索本地 Markdown / 文本文件；匹配不代表事实已确认")
     p.add_argument("terms", nargs="+", help="关键词；同一行需包含全部关键词")
     p.add_argument("--source", help="限制路径或文件前 15 行中包含的来源文字")

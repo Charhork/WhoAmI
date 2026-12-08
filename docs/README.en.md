@@ -69,6 +69,8 @@ Use `INDEX.md` to find records and `AGENTS.md` for agent instructions. See [arch
 
 Search locally with `python 99-meta/tools/search.py <keywords>`. It scans Markdown and TXT and returns file paths and line numbers. `--source`, `--date`, `--since`, `--until`, and `--json` are available; dates match text in the path, current heading, or line and are not necessarily event dates. Health, identity, and fictional demo paths are excluded by default; use `--include-sensitive` or `--include-demo` only when appropriate. Other paths may also contain sensitive information. ZIPs, PDFs, and images must first be parsed.
 
+`python 99-meta/tools/retrieve.py <keywords> --question "your question"` searches in stages: current records, then broader notes and chats, then archived text. Explicit requests for original wording or timelines start deeper. The AI must inspect sources and escalate when evidence is insufficient, even if there are matches. `--alternate` adds another keyword expression; no semantic model is bundled.
+
 Reusable project skills live in `.agents/skills/`: onboarding and maintenance, chat import, web sync, and image reading. Clients that support this directory, including Codex and OpenCode, can discover them from the project. If the current session does not see them, reopen the project or start a new session.
 
 ## Sources and privacy
