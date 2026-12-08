@@ -25,5 +25,12 @@ jobs:
           node-version: '22'
       - run: python -m pip install websocket-client requests
       - run: python -m unittest discover -s tests -v
+      - if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          & .\system\tools\install.ps1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & .\.venv\Scripts\python.exe -c "import requests, websocket, DrissionPage"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - if: runner.os == 'macOS'
         run: sh install.sh

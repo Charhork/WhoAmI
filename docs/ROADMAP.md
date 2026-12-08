@@ -8,7 +8,7 @@
 - `chatexport`：本机会话（OpenCode / Claude Code / Codex）、官方导出（ChatGPT / Claude）
 - `web-sync`：豆包（Chrome / Edge attach；Firefox 机制可用）
 - `tidy` / `dedupe` / `setup` / `demo`
-- Windows 一键安装（系统 Python / 便携 Python 两条路径）
+- Windows 一键安装（项目内 Python 虚拟环境）
 - 示例数据与演示模式
 
 ## v0.2

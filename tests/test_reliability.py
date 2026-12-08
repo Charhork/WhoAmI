@@ -9,7 +9,7 @@ import unittest
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
-TOOLS = ROOT / "99-meta" / "tools"
+TOOLS = ROOT / "system" / "tools"
 sys.path.insert(0, str(TOOLS / "chatexport"))
 from core import archive, ingest, writer, watch
 from core.state import StateStore, StateError
@@ -129,10 +129,10 @@ class ImportTests(unittest.TestCase):
                 watch.run(str(downloads), tmp, once=True)
                 watch.run(str(downloads), tmp, once=True)
             self.assertEqual(source.read_bytes(), initial)
-            copies = list((root / "00-inbox/chats/official/_processed").glob("*"))
+            copies = list((root / "data/00-inbox/chats/official/_processed").glob("*"))
             self.assertEqual(len(copies), 1)
             self.assertEqual(copies[0].read_bytes(), initial)
-            self.assertEqual(len(list((root / "00-inbox/chats/official/chatgpt").glob("*.md"))), 1)
+            self.assertEqual(len(list((root / "data/00-inbox/chats/official/chatgpt").glob("*.md"))), 1)
 
 
 class DemoTests(unittest.TestCase):
@@ -183,7 +183,7 @@ class SetupAndPrivacyTests(unittest.TestCase):
         setup = load_file("whoami_setup", TOOLS / "setup.py")
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(setup, "ROOT", tmp):
             setup.ensure_structure()
-            for name in ("20-health/checkups", "20-health/visits", "90-archive/imported-chats", "00-inbox/demo"):
+            for name in ("data/20-health/checkups", "data/20-health/visits", "data/90-archive/imported-chats", "data/00-inbox/demo"):
                 self.assertTrue((Path(tmp) / name).is_dir())
 
     def test_staged_guard_catches_tracked_personal_templates(self):
@@ -192,8 +192,8 @@ class SetupAndPrivacyTests(unittest.TestCase):
             env.pop("WHOAMI_ALLOW_PERSONAL_STAGED", None)
             env["PYTHONUTF8"] = "1"
             subprocess.run(["git", "init", "-q", tmp], env=env, check=True)
-            data = Path(tmp) / "20-health" / "profile.md"
-            data.parent.mkdir()
+            data = Path(tmp) / "data/20-health" / "profile.md"
+            data.parent.mkdir(parents=True)
             data.write_text("private", encoding="utf-8")
             subprocess.run(["git", "add", "."], cwd=tmp, env=env, check=True)
             result = subprocess.run([sys.executable, str(TOOLS / "check_staged_privacy.py")], cwd=tmp, env=env, capture_output=True)

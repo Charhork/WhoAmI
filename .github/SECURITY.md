@@ -20,16 +20,20 @@
 
 | 数据 | 位置 | 是否入库 |
 |---|---|---|
-| 原始对话 | `00-inbox/chats/`、`90-archive/` | 否（.gitignore） |
-| 日记、身份、财务的常用目录 | `10-journal/notes/`、`10-journal/reviews/`、`30-life/identity/`、`30-life/finance/` | 默认忽略新文件 |
-| 健康与其他个人档案 | `20-health/`、`35-plans/`、`60-wiki/self/` 等 | 部分空模板已被 Git 跟踪；填入的内容可能被提交 |
-| 浏览器登录态 | `99-meta/tools/.browser/` | 否 |
-| 增量基线（含会话标题） | `99-meta/tools/**/state.json` | 否 |
+| 原始对话 | `data/00-inbox/chats/`、`data/90-archive/` | 否（.gitignore） |
+| 日记、身份、财务的常用目录 | `data/10-journal/notes/`、`data/10-journal/reviews/`、`data/30-life/identity/`、`data/30-life/finance/` | 默认忽略新文件 |
+| 健康与其他个人档案 | `data/20-health/`、`data/35-plans/`、`data/60-wiki/self/` 等 | 部分空模板已被 Git 跟踪；填入的内容可能被提交 |
+| 浏览器登录态 | `system/tools/.browser/` | 否 |
+| 增量基线（含会话标题） | `system/tools/**/state.json` | 否 |
+| 网页问答密钥（明文） | `system/chat-secret.json` | 默认忽略 |
+| 模型配置和向量缓存 | `system/chat-model.json`、`system/embedding.json`、`system/cache/` | 默认忽略 |
 | 代码、规则、空模板 | 其余已跟踪文件 | 是 |
 
 `.gitignore` 不会停止跟踪已有文件，也不能保证覆盖所有个人资料。公开仓库应只存代码和空模板；个人档案放在独立的私有副本中，提交和分享前检查文件以及 Git 历史。
 
-**把文件夹发给别人或推到公开仓库之前**：按 `99-meta/rules/privacy.md` 的清理清单检查一遍。
+直接分享文件夹时，忽略规则不会移除文件。请先检查分享副本中的密钥、登录态及旧版 `99-meta/`，详见下方清理清单。
+
+**把文件夹发给别人或推到公开仓库之前**：按 `system/rules/privacy.md` 的清理清单检查一遍。
 
 ## 已知风险
 

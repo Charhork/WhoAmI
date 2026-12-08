@@ -7,22 +7,22 @@
 
 ## 怎么体验
 
-下面的命令会将示例复制到 `00-inbox/demo/`，遇到内容不同的同名文件会保留并提示。
+下面的命令会将示例复制到 `data/00-inbox/demo/`，遇到内容不同的同名文件会保留并提示。
 
 ```bash
-python 99-meta/tools/demo.py        # 把示例复制进 00-inbox/demo
+python system/tools/demo.py        # 把示例复制进 data/00-inbox/demo
 ```
 
 然后在 Codex、OpenCode 或其他能访问本地文件的 AI 软件中打开这个文件夹，说：
 
-> 请阅读 AGENTS.md 和 99-meta/rules/first-run.md，按演示模式导入演示数据。
+> 请阅读 AGENTS.md 和 system/rules/first-run.md，按演示模式导入演示数据。
 
-演示模式要求 AI 处理虚构资料并生成一份 **DEMO 画像**（`60-wiki/self/DEMO-profile.md`），不写真实台账。
+演示模式要求 AI 处理虚构资料并生成一份 **DEMO 画像**（`data/60-wiki/self/DEMO-profile.md`），不写真实台账。
 
 看完之后：
 
 ```bash
-python 99-meta/tools/demo.py --clean   # 只删除未修改的已知示例
+python system/tools/demo.py --clean   # 只删除未修改的已知示例
 ```
 
 该命令不会删除演示画像或其他文件。之后可按 `README.md` 接入自己的聊天记录。

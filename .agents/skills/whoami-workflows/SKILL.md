@@ -9,7 +9,7 @@ description: 用户要求首次建档、总结日常、整理收集箱或检查 
 
 ## 首次建档
 
-读取 `99-meta/rules/first-run.md`，先盘点来源，再列候选事实供用户确认；不要凭空填写身份信息。演示数据只用于演示画像。
+读取 `system/rules/first-run.md`，先盘点来源，再列候选事实供用户确认；不要凭空填写身份信息。演示数据只用于演示画像。
 
 ## 总结日常
 
@@ -17,8 +17,8 @@ description: 用户要求首次建档、总结日常、整理收集箱或检查 
 
 ## 导入材料
 
-读取 `99-meta/rules/import-and-classify.md`，处理收集箱里的材料。对话导入可使用 `chat-export` skill；网页同步可使用 `web-sync` skill。
+读取 `system/rules/import-and-classify.md`，处理收集箱里的材料。对话导入可使用 `chat-export` skill；网页同步可使用 `web-sync` skill。
 
 ## 结构检查
 
-运行 `python 99-meta/tools/tidy.py --dry-run` 检查并查看报告；如用户要求修复，再根据报告和写入规则决定是否运行 `--fix`。历史材料不得改写，个人状态的删除需要先询问。
+运行 `python system/tools/tidy.py --dry-run` 检查并查看报告；如用户要求修复，再根据报告和写入规则决定是否运行 `--fix`。历史材料不得改写，个人状态的删除需要先询问。

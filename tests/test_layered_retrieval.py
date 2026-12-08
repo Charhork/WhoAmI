@@ -9,7 +9,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-TOOLS = ROOT / "99-meta/tools"
+TOOLS = ROOT / "system/tools"
 sys.path.insert(0, str(TOOLS))
 import retrieve
 
@@ -22,18 +22,18 @@ class LayeredRetrievalTests(unittest.TestCase):
 
     def test_quick_returns_current_file_without_scanning_chat(self):
         with tempfile.TemporaryDirectory() as tmp:
-            self.make_file(tmp, "60-wiki/self/current.md", "当前项目：星图\n")
-            self.make_file(tmp, "00-inbox/chats/local/chat.md", "星图的历史\n")
+            self.make_file(tmp, "data/60-wiki/self/current.md", "当前项目：星图\n")
+            self.make_file(tmp, "data/00-inbox/chats/local/chat.md", "星图的历史\n")
             result = retrieve.retrieve(tmp, "我在做什么项目？", ["星图"])
             self.assertEqual(result["level"], "quick")
-            self.assertEqual([x["path"] for x in result["results"]], ["60-wiki/self/current.md"])
+            self.assertEqual([x["path"] for x in result["results"]], ["data/60-wiki/self/current.md"])
             self.assertTrue(result["evidence_review_required"])
             self.assertTrue(result["scope_is_partial"])
 
     def test_auto_widens_when_no_match_and_deepens_for_original(self):
         with tempfile.TemporaryDirectory() as tmp:
-            self.make_file(tmp, "00-inbox/chats/local/chat.md", "原话：离职时考虑了通勤\n")
-            self.make_file(tmp, "90-archive/imported-chats/old.md", "离职前做过比较\n")
+            self.make_file(tmp, "data/00-inbox/chats/local/chat.md", "原话：离职时考虑了通勤\n")
+            self.make_file(tmp, "data/90-archive/imported-chats/old.md", "离职前做过比较\n")
             result = retrieve.retrieve(tmp, "我有什么打算？", ["离职"])
             self.assertEqual(result["level"], "detail")
             self.assertEqual([x["level"] for x in result["attempted"]], ["quick", "detail"])
@@ -47,10 +47,10 @@ class LayeredRetrievalTests(unittest.TestCase):
 
     def test_alternates_privacy_and_demo_filters(self):
         with tempfile.TemporaryDirectory() as tmp:
-            self.make_file(tmp, "60-wiki/self/current.md", "曾考虑离职\n")
-            self.make_file(tmp, "20-health/private.md", "曾考虑离职\n")
-            self.make_file(tmp, "30-life/identity/private.md", "曾考虑离职\n")
-            self.make_file(tmp, "00-inbox/demo/sample.md", "曾考虑离职\n")
+            self.make_file(tmp, "data/60-wiki/self/current.md", "曾考虑离职\n")
+            self.make_file(tmp, "data/20-health/private.md", "曾考虑离职\n")
+            self.make_file(tmp, "data/30-life/identity/private.md", "曾考虑离职\n")
+            self.make_file(tmp, "data/00-inbox/demo/sample.md", "曾考虑离职\n")
             result = retrieve.retrieve(tmp, "我的情况？", ["跳槽"], alternate=["离职"])
             self.assertEqual(result["level"], "quick")
             self.assertEqual(len(result["results"]), 1)
@@ -60,7 +60,7 @@ class LayeredRetrievalTests(unittest.TestCase):
 
     def test_filters_and_explicit_level(self):
         with tempfile.TemporaryDirectory() as tmp:
-            self.make_file(tmp, "00-inbox/chats/codex/chat.md", "- 渠道: codex\n### 用户 (2026-01-01)\n关键词\n")
+            self.make_file(tmp, "data/00-inbox/chats/codex/chat.md", "- 渠道: codex\n### 用户 (2026-01-01)\n关键词\n")
             found = retrieve.retrieve(tmp, "问题", ["关键词"], source="codex", since="2025-01-01", until="2026-12-31")
             self.assertEqual(found["level"], "deep")
             self.assertEqual(found["results"][0]["line"], 3)
@@ -71,11 +71,11 @@ class LayeredRetrievalTests(unittest.TestCase):
     def test_command_runs_from_private_folder_without_external_access(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            tool_dir = root / "99-meta/tools"
+            tool_dir = root / "system/tools"
             tool_dir.mkdir(parents=True)
             for name in ("search.py", "retrieve.py"):
                 shutil.copy2(TOOLS / name, tool_dir / name)
-            self.make_file(root, "60-wiki/self/current.md", "正在阅读星图 🚀\n")
+            self.make_file(root, "data/60-wiki/self/current.md", "正在阅读星图 🚀\n")
             result = subprocess.run([sys.executable, str(tool_dir / "retrieve.py"), "星图", "--question", "我在做什么？"],
                                     capture_output=True, text=True, encoding="utf-8", env=os.environ.copy())
             self.assertEqual(result.returncode, 0, result.stderr)

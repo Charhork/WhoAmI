@@ -1,52 +1,81 @@
 # 个人数据（会记录你的真实内容，别提交）
-00-inbox/**
-10-journal/**
-20-health/**
-30-life/**
-35-plans/**
-40-projects/**
-45-learning/**
-50-knowledge/**
-55-media/**
-60-wiki/**
-00-inbox/chats/**
-90-archive/**
-10-journal/notes/**
-10-journal/reviews/**
-20-health/symptoms/**
-20-health/checkups/**
-20-health/visits/**
-20-health/labs.md
-30-life/identity/**
-30-life/finance/**
+# 旧版目录在迁移期间仍受保护。
+/00-inbox/**
+/10-journal/**
+/20-health/**
+/30-life/**
+/35-plans/**
+/40-projects/**
+/45-learning/**
+/50-knowledge/**
+/55-media/**
+/60-wiki/**
+/90-archive/**
+data/00-inbox/**
+data/10-journal/**
+data/20-health/**
+data/30-life/**
+data/35-plans/**
+data/40-projects/**
+data/45-learning/**
+data/50-knowledge/**
+data/55-media/**
+data/60-wiki/**
+data/00-inbox/chats/**
+data/90-archive/**
+data/10-journal/notes/**
+data/10-journal/reviews/**
+data/20-health/symptoms/**
+data/20-health/checkups/**
+data/20-health/visits/**
+data/20-health/labs.md
+data/30-life/identity/**
+data/30-life/finance/**
 
 # 登录态与状态（网页同步用）
 99-meta/tools/.browser/
 99-meta/tools/**/state.json
-99-meta/tools/chatexport/state.json
 99-meta/tools/chatexport/core/watch-state.json
 99-meta/tools/**/.state-*.tmp
 99-meta/tools/**/*.lock
-
-# 日志与缓存
 99-meta/logs/*.log
 99-meta/tools/*.log
+99-meta/reports/*.md
+99-meta/config.json
+99-meta/embedding.json
+99-meta/chat-model.json
+99-meta/chat-secret.json
+99-meta/.chat-*.tmp
+99-meta/cache/
+system/tools/.browser/
+system/tools/**/state.json
+system/tools/chatexport/state.json
+system/tools/chatexport/core/watch-state.json
+system/tools/**/.state-*.tmp
+system/tools/**/*.lock
+
+# 日志与缓存
+system/logs/*.log
+system/tools/*.log
 __pycache__/
 *.pyc
 .venv/
 .DS_Store
 Thumbs.db
 
-# 一键安装生成的运行时（Python / OpenCode）
+# 旧版便携运行时及可选模型
 runtime/
 
 # 本地生成的报告
-99-meta/reports/*.md
+system/reports/*.md
 
 # 用户自己的配置
-99-meta/config.json
-99-meta/embedding.json
-99-meta/cache/
+system/config.json
+system/embedding.json
+system/chat-model.json
+system/chat-secret.json
+system/.chat-*.tmp
+system/cache/
 
 # 本机 OpenCode 专用配置；跨代理 skill 放在 .agents/skills/
 .opencode/

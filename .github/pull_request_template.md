@@ -4,8 +4,8 @@
 
 ## 怎么验证
 
-- [ ] `python 99-meta/tools/setup.py --check`
-- [ ] `python 99-meta/tools/tidy.py --dry-run`
+- [ ] `python system/tools/setup.py --check`
+- [ ] `python system/tools/tidy.py --dry-run`
 - [ ] 相关适配器 / 命令已手动跑通
 
 ## 隐私自检

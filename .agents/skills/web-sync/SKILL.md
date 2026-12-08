@@ -8,7 +8,7 @@ description: 用户要求同步自己的豆包网页对话时使用。其他网�
 ## 什么时候用
 
 - 用户说：同步豆包 / 拿豆包 / 看看豆包最近聊了什么 / 同步一下某平台 / 第一次建库
-- 平台必须在 `99-meta/tools/chatexport/adapters/web/` 里有脚本（目前：`doubao`）
+- 平台必须在 `system/tools/chatexport/adapters/web/` 里有脚本（目前：`doubao`）
 
 ## 它怎么工作（一句话）
 
@@ -18,7 +18,7 @@ description: 用户要求同步自己的豆包网页对话时使用。其他网�
 
 1. **先告诉用户会看到什么，再运行。** 工具运行期间你看不到中间过程，所以这句话必须放在运行之前：
    「我现在连接 Chrome，浏览器会弹『允许远程调试』，请点允许；如果豆包页面显示未登录，在那个窗口里登录一下，我会自动继续。」
-2. 运行：`python 99-meta/tools/chatexport/websync.py doubao`（默认增量；超过工具超时会自动转后台，完成后有通知）
+2. 运行：`python system/tools/chatexport/websync.py doubao`（默认增量；超过工具超时会自动转后台，完成后有通知）
 3. 按退出码处理：
 
 | 退出码 | 含义 | 你要做的 |
@@ -34,9 +34,9 @@ description: 用户要求同步自己的豆包网页对话时使用。其他网�
 
 ## 入库（退出码 0 之后）
 
-按 `AGENTS.md` 和 `99-meta/rules/import-and-classify.md` 处理同步结果：
+按 `AGENTS.md` 和 `system/rules/import-and-classify.md` 处理同步结果：
 
-1. 增量文件在 `00-inbox/chats/<平台>-<会话id>-增量-YYYYMMDD-HHMM.md`，每条消息的标题带时间（如 `### 用户（2026-12-01 14:22）`），**事件日期以这里的时间为准**
+1. 增量文件在 `data/00-inbox/chats/<平台>-<会话id>-增量-YYYYMMDD-HHMM.md`，每条消息的标题带时间（如 `### 用户（2026-12-01 14:22）`），**事件日期以这里的时间为准**
 2. 三级分类：个人信息 → 台账（本人亲口说的直接写入并告知）；可复用知识 → wiki；常识 → 跳过
 3. 完成整理后使用 `chatexport.py archive <平台> <文件路径>` 保存原件副本，保留源文件；脱敏内容另存，不能改写原件。
 4. 按需更新 INDEX 和 journal；未经用户明确要求，不提交或推送个人数据。
@@ -53,10 +53,10 @@ auto-tidy 里用 `--mode isolated`（独立浏览器 + 独立用户目录，第�
 
 ## 多浏览器
 
-- 按「能力」识别：浏览器用户目录里出现 `DevToolsActivePort`，就说明开了开关、可以接管。登记表在 `99-meta/tools/chatexport/cdp_attach.py` 的 `KNOWN_BROWSERS`：Chrome、Edge 有实测依据；Brave、Vivaldi、Arc、Opera、Chromium、360 极速X、QQ 浏览器未验证。
+- 按「能力」识别：浏览器用户目录里出现 `DevToolsActivePort`，就说明开了开关、可以接管。登记表在 `system/tools/chatexport/cdp_attach.py` 的 `KNOWN_BROWSERS`：Chrome、Edge 有实测依据；Brave、Vivaldi、Arc、Opera、Chromium、360 极速X、QQ 浏览器未验证。
 - 内嵌的 Chromium（小程序框架、WebView）也会有这个文件，所以有登记过的浏览器时不考虑未登记的。
-- 一个浏览器有多个资料时：自动挑有该平台 cookie 的那个；挑不出才问用户（退出码 6）。指定过一次就记在 `99-meta/tools/.browser/websync.json`（不进 git）。
-- 内核太旧、没有这个开关的浏览器，以及 Firefox / Safari：走官方导出，或请用户手动导出后放 `00-inbox/chats/`。
+- 一个浏览器有多个资料时：自动挑有该平台 cookie 的那个；挑不出才问用户（退出码 6）。指定过一次就记在 `system/tools/.browser/websync.json`（不进 git）。
+- 内核太旧、没有这个开关的浏览器，以及 Firefox / Safari：走官方导出，或请用户手动导出后放 `data/00-inbox/chats/`。
 
 ## 新增一个平台
 
@@ -69,4 +69,4 @@ auto-tidy 里用 `--mode isolated`（独立浏览器 + 独立用户目录，第�
 
 - 只读用户自己的账号；只开一个窗口，结束自己关；不关用户的浏览器和其他标签
 - 查本机 cookie 时只看域名和有效期，不读内容，不回显
-- `99-meta/tools/.browser/`（登录态、配置）已 gitignore，永远不提交
+- `system/tools/.browser/`（登录态、配置）已 gitignore，永远不提交

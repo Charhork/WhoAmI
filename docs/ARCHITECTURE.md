@@ -1,6 +1,6 @@
 # 架构
 
-> 这份文档解释「为什么这样设计」。目录怎么用看 `README.md`，规则怎么执行看 `99-meta/rules/`。
+> 这份文档解释「为什么这样设计」。目录怎么用看 `README.md`，规则怎么执行看 `system/rules/`。
 
 ## 一句话
 
@@ -30,20 +30,20 @@
   手动投放 ──────────►  AI 现场解析（md / json / txt / zip）           │
                      └──────────────────┬───────────────────────────┘
                                         ▼
-                              00-inbox/chats/<渠道>/
+                              data/00-inbox/chats/<渠道>/
                                         │
                           三级分类（个人信息 / 知识 / 常识）
                                         │
         ┌───────────────┬───────────────┼────────────────┬──────────────┐
         ▼               ▼               ▼                ▼              ▼
-   20-health/      30-life/        35-plans/        60-wiki/       跳过
+   data/20-health/      data/30-life/        data/35-plans/        data/60-wiki/       跳过
         │               │               │                │
         └───────────────┴───────┬───────┴────────────────┘
                                 ▼
-                        10-journal/notes/（可读的流水）
+                        data/10-journal/notes/（可读的流水）
                                 │
                                 ▼
-                        60-wiki/self/（画像 / 决策 / 语气）
+                        data/60-wiki/self/（画像 / 决策 / 语气）
                                 │
                                 ▼
                         AI 回答：带出处 + 置信度
@@ -51,23 +51,23 @@
 
 ## 分层
 
-个人档案仍在编号目录中；`99-meta/tools/` 是既有 Python 工具入口，`app/` 是可选的 Node.js 本地设置界面。为了兼容已有用法，暂不移动旧工具或重排个人档案。
+个人档案的编号目录统一放在 `data/`；`INDEX.md` 保留在根目录作为导航，`system/tools/` 是 Python 工具入口，`app/` 是可选的 Node.js 本地设置界面。旧版根目录档案可通过迁移工具复制，原件不删除。
 
 | 层 | 位置 | 职责 | 写入方式 |
 |---|---|---|---|
-| 收集 | `00-inbox/` | 原始材料保留，确认后复制归档 | 追加 / 复制 |
-| 归一 | `99-meta/tools/chatexport/` | 平台 → 统一消息模型 | 生成新文件 |
+| 收集 | `data/00-inbox/` | 原始材料保留，确认后复制归档 | 追加 / 复制 |
+| 归一 | `system/tools/chatexport/` | 平台 → 统一消息模型 | 生成新文件 |
 | 分流 | 各台账 | 按三级分类落位 | 状态文件就地更新 |
-| 流水 | `10-journal/` | 可读的日记段 | **只追加** |
-| 编译 | `60-wiki/` | 画像、决策、攻略、问答 | 迭代更新 + 校准记录 |
-| 归档 | `90-archive/` | 原件、合并掉的旧页 | 只进不出 |
+| 流水 | `data/10-journal/` | 可读的日记段 | **只追加** |
+| 编译 | `data/60-wiki/` | 画像、决策、攻略、问答 | 迭代更新 + 校准记录 |
+| 归档 | `data/90-archive/` | 原件、合并掉的旧页 | 只进不出 |
 
 ## 两个核心原则
 
 ### 1. 状态 vs 历史
 
 - **状态**（`profile.md`、`devices.md`、`medications.md` 等）：反映当前真相，**就地更新**，底部追加变更记录。
-- **历史**（`10-journal/`、`90-archive/`、症状条目）：**只追加，永不改写**。
+- **历史**（`data/10-journal/`、`data/90-archive/`、症状条目）：**只追加，永不改写**。
 
 新事实与旧状态矛盾时：更新状态 + 记变更 + 当天 journal 注明"更正了什么"。不要留两份互相矛盾的真相。
 
@@ -98,12 +98,12 @@
 | 网页直连 · attach | CDP 接管用户已登录的浏览器 | 豆包（Chrome/Edge） | 一次性开关；每次点「允许」 |
 | 网页直连 · isolated | 独立浏览器配置，登录一次 | 无人值守的场景 | 需要在独立配置里登录 |
 
-网页直连的页面脚本在 `99-meta/tools/chatexport/adapters/web/`，浏览器的通用能力在
+网页直连的页面脚本在 `system/tools/chatexport/adapters/web/`，浏览器的通用能力在
 `cdp_attach.py`（Chromium）与 `bidi_attach.py`（Firefox）。新增平台只写页面脚本，不改后端。
 
 ## 适配器规范
 
-见 [`99-meta/tools/chatexport/docs/ADAPTER-SPEC.md`](../99-meta/tools/chatexport/docs/ADAPTER-SPEC.md)。
+见 [`system/tools/chatexport/docs/ADAPTER-SPEC.md`](../system/tools/chatexport/docs/ADAPTER-SPEC.md)。
 
 - 每个 adapter 声明：认证方式、增量游标、时间字段、消息 ID 稳定性、限速。
 - 每个 adapter 至少 5 个 fixture 用例：首次全量 / 增量 / 无变化 / 源文件缩短 / Unicode。

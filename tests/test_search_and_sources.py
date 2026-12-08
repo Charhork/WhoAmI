@@ -9,7 +9,7 @@ import unittest
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
-TOOLS = ROOT / "99-meta/tools"
+TOOLS = ROOT / "system/tools"
 sys.path.insert(0, str(TOOLS / "chatexport"))
 from adapters.local import claude_code, codex, opencode
 from adapters.official import chatgpt, claude
@@ -27,9 +27,9 @@ class SearchTests(unittest.TestCase):
     def test_source_date_line_and_privacy(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            normal = root / "00-inbox/chats/codex/record.md"
-            health = root / "20-health/note.md"
-            identity = root / "30-life/identity/note.md"
+            normal = root / "data/00-inbox/chats/codex/record.md"
+            health = root / "data/20-health/note.md"
+            identity = root / "data/30-life/identity/note.md"
             for path in (normal, health, identity):
                 path.parent.mkdir(parents=True, exist_ok=True)
             msg = Message("m1", "user", "这个例子包含关键词", meta={"locator": {"kind": "byte_offset", "value": 10}})
@@ -53,7 +53,7 @@ class SearchTests(unittest.TestCase):
     def test_demo_excluded_without_explicit_request(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            for name in ("00-inbox/demo/example.md", "60-wiki/self/DEMO-profile.md", "60-wiki/self/current.md"):
+            for name in ("data/00-inbox/demo/example.md", "data/60-wiki/self/DEMO-profile.md", "data/60-wiki/self/current.md"):
                 path = root / name
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text("关键词\n", encoding="utf-8")
@@ -62,8 +62,8 @@ class SearchTests(unittest.TestCase):
 
     def test_old_files_and_limit(self):
         with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / "60-wiki" / "old.md"
-            path.parent.mkdir()
+            path = Path(tmp) / "data/60-wiki" / "old.md"
+            path.parent.mkdir(parents=True)
             path.write_text("# 标题\n关键词一\n关键词二\n", encoding="utf-8")
             found, errors, capped = search.search(tmp, ["关键词"], limit=1)
             self.assertTrue(capped)

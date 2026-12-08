@@ -8,7 +8,7 @@
 git clone https://github.com/Charhork/WhoAmI.git
 cd WhoAmI
 pip install -r requirements.txt
-python 99-meta/tools/setup.py --check
+python system/tools/setup.py --check
 ```
 
 AI 代理可使用 [OpenCode](https://opencode.ai/docs/) 或 Codex；项目规则在 `AGENTS.md`，可复用 skill 在 `.agents/skills/`。
@@ -17,18 +17,18 @@ AI 代理可使用 [OpenCode](https://opencode.ai/docs/) 或 Codex；项目规�
 
 ### 路径 A：本机 / 官方导出（Python）
 
-1. 在 `99-meta/tools/chatexport/adapters/` 下新增模块，实现 `discover / fetch / normalize`（见 [适配器规范](../99-meta/tools/chatexport/docs/ADAPTER-SPEC.md)）。
+1. 在 `system/tools/chatexport/adapters/` 下新增模块，实现 `discover / fetch / normalize`（见 [适配器规范](../system/tools/chatexport/docs/ADAPTER-SPEC.md)）。
 2. 在 `chatexport.py` 的 `ADAPTERS` 或 `import` 子命令里注册。
 3. 在 `platforms.json` 里登记：`method`、`status`、`last_verified`。
 4. 加合成 fixtures，至少覆盖 5 个用例。
 
 ### 路径 B：网页平台（页面脚本）
 
-1. 照 `99-meta/tools/chatexport/adapters/web/doubao.py` 新建 `<platform>.py`：
+1. 照 `system/tools/chatexport/adapters/web/doubao.py` 新建 `<platform>.py`：
    入口 URL、登录判断（`LOGIN_JS`）、风控识别（`RISK_JS`）、会话清单（`list`）、翻页（`page`）。
 2. 先用独立浏览器调通未登录状态：`python .../websync.py <platform> --mode isolated`
 3. 再用 attach 调已登录：`--browser chrome --profile Default`
-4. 更新 `99-meta/tools/chatexport/platforms.json` 与 [平台支持清单](../99-meta/tools/chatexport/docs/PLATFORMS.md)。
+4. 更新 `system/tools/chatexport/platforms.json` 与 [平台支持清单](../system/tools/chatexport/docs/PLATFORMS.md)。
 
 ### 红线
 
@@ -47,13 +47,13 @@ AI 代理可使用 [OpenCode](https://opencode.ai/docs/) 或 Codex；项目规�
 
 - 一个 PR 做一件事；标题用中文或英文均可，正文写清：改了什么、为什么、怎么验证。
 - 涉及抓取逻辑的 PR，请附一段"如何在合成数据上验证"的说明。
-- 不要提交 `runtime/`、`state.json`、`.browser/`、`00-inbox/` 的真实内容。
+- 不要提交 `runtime/`、`state.json`、`.browser/`、`data/00-inbox/` 的真实内容。
 
 ## 文档
 
 - 用户向：`README.md` / `docs/README.en.md`。
-- 规则向：`AGENTS.md` / `99-meta/rules/`。
-- 开发向：`docs/ARCHITECTURE.md` / `99-meta/tools/chatexport/docs/`。
+- 规则向：`AGENTS.md` / `system/rules/`。
+- 开发向：`docs/ARCHITECTURE.md` / `system/tools/chatexport/docs/`。
 
 改行为时同步改文档；改平台支持状态时同步改 `platforms.json`。
 

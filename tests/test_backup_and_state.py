@@ -11,7 +11,7 @@ import zipfile
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
-TOOLS = ROOT / "99-meta/tools"
+TOOLS = ROOT / "system/tools"
 sys.path.insert(0, str(TOOLS / "chatexport"))
 from core.state import StateStore, StateError
 from core import ingest, writer
@@ -90,8 +90,8 @@ class BackupTests(unittest.TestCase):
     def test_roundtrip_and_no_overwrite(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "wiki"
-            (root / "20-health").mkdir(parents=True)
-            (root / "20-health/profile.md").write_text("private", encoding="utf-8")
+            (root / "data/20-health").mkdir(parents=True)
+            (root / "data/20-health/profile.md").write_text("private", encoding="utf-8")
             (root / "INDEX.md").write_text("index", encoding="utf-8")
             path = Path(tmp) / "backup.zip"
             with self.assertRaises(ValueError):
@@ -102,7 +102,7 @@ class BackupTests(unittest.TestCase):
                 backup.create(root, path)
             dest = Path(tmp) / "restored"
             self.assertEqual(backup.restore(path, dest), 2)
-            self.assertEqual((dest / "20-health/profile.md").read_text(encoding="utf-8"), "private")
+            self.assertEqual((dest / "data/20-health/profile.md").read_text(encoding="utf-8"), "private")
             with self.assertRaises(FileExistsError):
                 backup.restore(path, dest)
 
@@ -123,7 +123,7 @@ class BackupTests(unittest.TestCase):
     def test_rejects_tampered_and_unsafe_archives_before_restore(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "bad.zip"
-            for name, contents in [("20-health/a.md", "modified"), ("../outside", "x")]:
+            for name, contents in [("data/20-health/a.md", "modified"), ("../outside", "x")]:
                 with zipfile.ZipFile(path, "w") as z:
                     z.writestr(name, contents)
                     z.writestr(backup.MANIFEST, json.dumps({"version":1,"files":{name:"invalid"}}))

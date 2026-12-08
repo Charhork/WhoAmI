@@ -13,7 +13,7 @@ import unittest
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "99-meta/tools"))
+sys.path.insert(0, str(ROOT / "system/tools"))
 import embedding
 import retrieve
 
@@ -32,11 +32,11 @@ class FakeResponse:
 class EmbeddingTests(unittest.TestCase):
     def setup_root(self, root):
         root = Path(root)
-        cfg = root / "99-meta/embedding.json"
+        cfg = root / "system/embedding.json"
         cfg.parent.mkdir(parents=True, exist_ok=True)
         cfg.write_text(json.dumps({"provider":"openai-compatible", "endpoint":"http://127.0.0.1:8080/v1/embeddings",
                                    "model":"test-model", "api_key_env":"TEST_WHOAMI_KEY", "min_score":0.5}), encoding="utf-8")
-        source = root / "60-wiki/self/current.md"
+        source = root / "data/60-wiki/self/current.md"
         source.parent.mkdir(parents=True, exist_ok=True)
         source.write_text("# 职业\n\n考虑离职去新的岗位。\n", encoding="utf-8")
         return source
@@ -48,8 +48,8 @@ class EmbeddingTests(unittest.TestCase):
                 with self.assertRaises(embedding.EmbeddingError):
                     retrieve.retrieve(tmp, "职业情况", ["跳槽"], semantic=True)
                 post.assert_not_called()
-                self.assertFalse((Path(tmp) / "99-meta/cache").exists())
-            cfg = Path(tmp) / "99-meta/embedding.json"
+                self.assertFalse((Path(tmp) / "system/cache").exists())
+            cfg = Path(tmp) / "system/embedding.json"
             data = json.loads(cfg.read_text(encoding="utf-8"))
             data["endpoint"] = "http://example.com/v1/embeddings"
             cfg.write_text(json.dumps(data), encoding="utf-8")
@@ -76,7 +76,7 @@ class EmbeddingTests(unittest.TestCase):
         try:
             with tempfile.TemporaryDirectory() as tmp:
                 self.setup_root(tmp)
-                cfg = Path(tmp) / "99-meta/embedding.json"
+                cfg = Path(tmp) / "system/embedding.json"
                 data = json.loads(cfg.read_text(encoding="utf-8"))
                 data["endpoint"] = f"http://127.0.0.1:{server.server_port}/v1/embeddings"
                 cfg.write_text(json.dumps(data), encoding="utf-8")
@@ -129,13 +129,13 @@ class EmbeddingTests(unittest.TestCase):
                 result = retrieve.retrieve(tmp, "职业选择", ["跳槽"], semantic=True, allow_remote=True)
                 self.assertEqual(len(sent), 5)
                 self.assertIn("学习", result["results"][0]["text"])
-                cfg = Path(tmp) / "99-meta/embedding.json"
+                cfg = Path(tmp) / "system/embedding.json"
                 options = json.loads(cfg.read_text(encoding="utf-8"))
                 options["revision"] = "new"
                 cfg.write_text(json.dumps(options), encoding="utf-8")
                 retrieve.retrieve(tmp, "职业选择", ["跳槽"], semantic=True, allow_remote=True)
                 self.assertEqual(len(sent), 7)
-            cache = Path(tmp) / "99-meta/cache/embedding.sqlite3"
+            cache = Path(tmp) / "system/cache/embedding.sqlite3"
             with closing(sqlite3.connect(cache)) as db:
                 stored = db.execute("SELECT digest,vector FROM vectors").fetchall()
             self.assertEqual(len(stored), 3)
@@ -144,7 +144,7 @@ class EmbeddingTests(unittest.TestCase):
     def test_sensitive_text_not_sent_without_opt_in(self):
         with tempfile.TemporaryDirectory() as tmp:
             self.setup_root(tmp)
-            sensitive = Path(tmp) / "20-health/private.md"
+            sensitive = Path(tmp) / "data/20-health/private.md"
             sensitive.parent.mkdir()
             sensitive.write_text("秘密离职词", encoding="utf-8")
             sent = []
@@ -177,7 +177,7 @@ class EmbeddingTests(unittest.TestCase):
                 self.assertEqual(result["results"], [])
                 self.assertEqual(post.call_count, 2)
                 self.assertEqual(embedding.clear_cache(tmp), 1)
-                cache = Path(tmp) / "99-meta/cache/embedding.sqlite3"
+                cache = Path(tmp) / "system/cache/embedding.sqlite3"
                 with closing(sqlite3.connect(cache)) as db:
                     self.assertEqual(db.execute("SELECT COUNT(*) FROM vectors").fetchone()[0], 0)
 
@@ -200,7 +200,7 @@ class EmbeddingTests(unittest.TestCase):
             self.setup_root(tmp)
             model = Path(tmp) / "runtime/models/test"
             model.mkdir(parents=True)
-            cfg = Path(tmp) / "99-meta/embedding.json"
+            cfg = Path(tmp) / "system/embedding.json"
             cfg.write_text(json.dumps({"provider":"sentence-transformers", "model":"runtime/models/test", "device":"cpu", "min_score":0.5}), encoding="utf-8")
             calls = []
             class FakeModel:
@@ -235,7 +235,7 @@ class EmbeddingTests(unittest.TestCase):
                     embedding.download_model(tmp, "example/model", target)
                 self.assertEqual(len(downloads), 1)
                 with self.assertRaises(embedding.EmbeddingError):
-                    embedding.download_model(tmp, "example/model", Path(tmp) / "60-wiki/models/model")
+                    embedding.download_model(tmp, "example/model", Path(tmp) / "data/60-wiki/models/model")
                 self.assertEqual(len(downloads), 1)
 
 

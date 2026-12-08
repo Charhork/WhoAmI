@@ -7,10 +7,11 @@ const fs = require('node:fs');
 const fsp = require('node:fs/promises');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const { execFile } = require('node:child_process');
+const { execFile, spawn } = require('node:child_process');
+const chat = require('./chat');
 
 const ROOT = path.resolve(__dirname, '..');
-const CONFIG = path.join(ROOT, '99-meta', 'embedding.json');
+const CONFIG = path.join(ROOT, 'system', 'embedding.json');
 const PUBLIC = path.join(__dirname, 'public');
 const TOKEN = crypto.randomBytes(32).toString('hex');
 const SECRET_FIELDS = ['api_key', 'token', 'secret'];
@@ -94,7 +95,7 @@ function pythonExecutable() {
 }
 
 function testConfig(provider) {
-  const args = [path.join(ROOT, '99-meta', 'tools', 'embedding.py'), 'test'];
+  const args = [path.join(ROOT, 'system', 'tools', 'embedding.py'), 'test'];
   if (provider === 'openai-compatible') args.push('--allow-remote');
   return new Promise((resolve, reject) => {
     execFile(pythonExecutable(), args, { cwd: ROOT, timeout: 120000, maxBuffer: 65536,
@@ -139,6 +140,10 @@ const server = http.createServer(async (req, res) => {
     const left = Buffer.from(supplied), right = Buffer.from(TOKEN);
     if (left.length !== right.length || !crypto.timingSafeEqual(left, right)) throw fail(403, '会话无效，请使用终端显示的地址重新打开。');
     if (req.method === 'POST' && req.headers.origin !== `http://${expectedHost}`) throw fail(403, '无效的请求来源。');
+    if (pathname.startsWith('/api/chat/')) {
+      const result = await chat.route(req, pathname, { root: ROOT, python: pythonExecutable(), bodyJson, fail });
+      return send(res, 200, result);
+    }
     if (req.method === 'GET' && pathname === '/api/config') {
       const { raw, current } = await readConfig();
       const visible = { ...DEFAULTS };
@@ -166,6 +171,13 @@ const server = http.createServer(async (req, res) => {
 const requestedPort = process.env.WHOAMI_UI_PORT || '0';
 if (!/^\d+$/.test(requestedPort) || Number(requestedPort) > 65535) throw new Error('WHOAMI_UI_PORT 必须是 0–65535 的数字');
 server.listen(Number(requestedPort), '127.0.0.1', () => {
-  console.log(`WhoAmI 设置页：http://127.0.0.1:${server.address().port}/#${TOKEN}`);
+  const url = `http://127.0.0.1:${server.address().port}/#${TOKEN}`;
+  console.log(`WhoAmI 设置页：${url}`);
   console.log('只在本机运行；关闭终端或按 Ctrl+C 可停止。请勿分享此地址。');
+  if (process.argv.includes('--open')) {
+    const command = process.platform === 'win32' ? 'cmd.exe' : process.platform === 'darwin' ? 'open' : 'xdg-open';
+    const args = process.platform === 'win32' ? ['/c', 'start', '', url] : [url];
+    const opener = spawn(command, args, { stdio: 'ignore', windowsHide: true });
+    opener.on('error', () => console.log('无法自动打开浏览器，请手动打开上面的地址。'));
+  }
 });
