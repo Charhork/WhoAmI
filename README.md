@@ -42,17 +42,17 @@ WhoAmI 是一套面向个人的 Wiki 和 AI 代理工作约定。你可以把日
 
 ### 可选：Pi 终端助手
 
-安装 Node.js 22.19 或更新版本，在项目目录运行：
+先将项目下载或克隆到本机，并安装 Node.js 22.19 或更新版本。在项目文件夹打开终端，运行：
 
 ```bash
-npm install
-npm install --prefix extensions/pi
-node bin/whoami.js
+npm start
 ```
 
-设置 `WHOAMI_CHAT_ENDPOINT`（完整 Chat Completions 地址）、`WHOAMI_CHAT_MODEL` 和可选的 `WHOAMI_CHAT_API_KEY`，也可使用已有的 `system/chat-model.json` 和本机密钥。远程模型会接收确认发送的内容；模型接口不会自动跟随重定向。
+首次启动会自动安装 Node 和 Pi 依赖，并引导填写模型的完整 Chat Completions 接口地址、模型名称和 API 密钥。密钥输入不会显示，以明文保存在 Git 忽略的本机文件中，不要分享该文件；已有配置或 `WHOAMI_CHAT_ENDPOINT`、`WHOAMI_CHAT_MODEL`、`WHOAMI_CHAT_API_KEY` 环境变量仍可使用。WhoAmI 不提供模型或 API 密钥；远程模型会接收确认发送的内容，可能产生费用。
 
-终端界面支持多行输入、滚动和流式回复：Enter 发送，Shift+Enter 或 Ctrl+J 换行，PageUp / PageDown 滚动，Ctrl+C 中断或退出。对话默认不保存；使用 `node bin/whoami.js --save` 保存到 Git 忽略的 `system/pi-sessions/`，使用 `--resume` 继续最近的会话。`/demo` 进入隔离的演示模式，`/normal` 返回；`/sensitive 问题` 明确允许本轮查询健康或身份资料，`/semantic 问题` 明确启用语义检索。写入状态或画像前需要确认内容。
+以后再次运行 `npm start` 即可进入对话；需要更换模型时运行 `npm start -- --configure`，按提示修改。
+
+终端界面支持多行输入、滚动和流式回复：Enter 发送，Shift+Enter 或 Ctrl+J 换行，PageUp / PageDown 滚动，Ctrl+C 中断或退出。对话默认不保存；使用 `npm start -- --save` 保存到 Git 忽略的 `system/pi-sessions/`，使用 `npm start -- --resume` 继续最近的会话。`/demo` 进入隔离的演示模式，`/normal` 返回；`/sensitive 问题` 明确允许本轮查询健康或身份资料，`/semantic 问题` 明确启用语义检索。写入状态或画像前需要确认内容。
 
 Pi 终端助手提供受限档案工具，可在确认后导入收集箱中的 ChatGPT / Claude 官方导出或本机会话。网页同步还未接入 Pi。项目的日常工作流可按需读取，但涉及尚未迁移的命令需要使用原有工具。
 

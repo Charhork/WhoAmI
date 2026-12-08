@@ -11,6 +11,7 @@ const help = `WhoAmI · 个人档案助手
   whoami                  交互式对话（可选 Pi 扩展）
   whoami --save           保存对话到本机
   whoami --resume         继续最近的本机对话
+  whoami --configure      配置模型并启动对话
   whoami setup [--check]  初始化或检查目录
   whoami search <关键词>  本地搜索
   whoami files            查看档案目录
@@ -170,8 +171,13 @@ async function main() {
     if (result.errors.length) { console.error(`读取失败：${result.errors.length} 个文件`); process.exitCode = 1; }
     return;
   }
-  if (args.length > 1 || (args.length && !['--save', '--resume'].includes(args[0]))) throw new Error('未知命令，请运行 whoami --help');
+  if (args.length > 1 || (args.length && !['--save', '--resume', '--configure'].includes(args[0]))) throw new Error('未知命令，请运行 whoami --help');
   if (!stdin.isTTY || !stdout.isTTY) throw new Error('交互式对话需要终端。请在终端运行 whoami。');
+  const { ensureDependencies, configureFirstRun, terminalQuestions } = await import('../cli/onboarding.js');
+  await ensureDependencies(root);
+  const { setup } = await import('../cli/setup.js');
+  const initialized = await setup(root);
+  if (initialized.legacy.length) stdout.write('检测到旧版档案，请先备份并按迁移说明处理。\n');
   let sessionModule, tuiModule;
   try {
     sessionModule = await import('../extensions/pi/session.js');
@@ -182,7 +188,18 @@ async function main() {
       throw new Error('Pi 对话扩展尚未安装。需要时运行 npm install --prefix extensions/pi；也可以直接用 Codex 等助手打开档案。');
     throw error;
   }
-  const config = await sessionModule.loadChatConfig(root);
+  let config;
+  if (args[0] === '--configure') {
+    const questions = terminalQuestions();
+    try { config = await configureFirstRun(root, { ask: questions.ask, validate: sessionModule.loadChatConfig, edit: true }); }
+    finally { questions.close(); }
+  } else try { config = await sessionModule.loadChatConfig(root); }
+  catch (error) {
+    if (!error.message.startsWith('请设置 WHOAMI_CHAT_ENDPOINT')) throw error;
+    const questions = terminalQuestions();
+    try { config = await configureFirstRun(root, { ask: questions.ask, validate: sessionModule.loadChatConfig }); }
+    finally { questions.close(); }
+  }
   const persistence = args[0] === '--save' ? 'save' : args[0] === '--resume' ? 'resume' : 'memory';
   await tuiModule.runTui({ root, config, persistence });
 }

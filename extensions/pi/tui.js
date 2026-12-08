@@ -10,7 +10,7 @@ const markdownTheme = { heading: bold, link: green, linkUrl: dim, code: green, c
   quote: x => x, quoteBorder: dim, hr: dim, listBullet: green, bold, italic: x => x, strikethrough: x => x, underline: x => x };
 const toolNames = { whoami_read: '读取档案', whoami_search: '搜索档案', whoami_semantic_search: '语义检索', whoami_inventory: '查看目录',
   whoami_write: '写入档案', whoami_check: '检查档案', whoami_dedupe: '查找重复', whoami_demo_setup: '准备演示',
-  whoami_import_local: '导入本机会话', whoami_import_official: '导入官方对话', whoami_archive_original: '归档原件' };
+  whoami_import_local: '导入本机会话', whoami_import_official: '导入官方对话', whoami_archive_original: '归档原件', whoami_update: '更新项目' };
 
 export async function runTui({ root, config, persistence = 'memory', terminal = new ProcessTerminal() }) {
   const access = { sensitive: false, demo: false, semantic: false };
