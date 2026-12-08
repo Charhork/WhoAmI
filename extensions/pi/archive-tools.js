@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { Type } from 'typebox';
 import { inventory, isDemo, isSensitive, search } from '../../cli/search.js';
+import { openExportGuide } from '../../cli/export-guide.js';
 
 const allowedRead = ['AGENTS.md', 'INDEX.md', 'docs/CHANGELOG.md', 'docs/migrations/', 'system/rules/', 'system/templates/', '.agents/skills/', 'data/'];
 const writable = ['INDEX.md', 'data/00-inbox/', 'data/10-journal/', 'data/20-health/', 'data/30-life/',
@@ -28,12 +29,22 @@ export async function resolvePath(root, name, { write = false, allowSensitive = 
   return current;
 }
 
-export function makeTools({ root, consent, isRemote, access }) {
+export function makeTools({ root, consent, isRemote, access, openExport = openExportGuide }) {
   const result = value => ({ content: [{ type: 'text', text: typeof value === 'string' ? value : JSON.stringify(value) }], details: {} });
   const authorize = async (label, text) => {
-    if (isRemote && !await consent(`${label}将发送到模型服务：\n${text}\n允许本次发送？`)) throw new Error('用户未允许发送档案内容');
+    const remote = typeof isRemote === 'function' ? isRemote() : isRemote;
+    if (remote && !access.remoteAllowed && !await consent(`${label}将发送到模型服务：\n${text}\n允许本次发送？`)) throw new Error('用户未允许发送档案内容');
   };
   return [
+    {
+      name: 'whoami_open_export', label: '打开导出入口',
+      description: '仅在用户选择 ChatGPT 或 Claude 并希望打开导出入口时使用；只打开官方网页，不读取登录态、不代替用户操作。',
+      parameters: Type.Object({ platform: Type.Union([Type.Literal('chatgpt'), Type.Literal('claude')]) }),
+      async execute(_id, args) {
+        if (access.demo) throw new Error('演示模式不能打开真实账号的导出入口');
+        return result(await openExport(args.platform));
+      }
+    },
     {
       name: 'whoami_update', label: '更新项目',
       description: '仅在用户明确要求更新 WhoAmI 时使用。检查上游，安全快进无冲突的项目更新并在项目外备份；遇到文件冲突或需要档案迁移时停止并报告。',

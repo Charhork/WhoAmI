@@ -52,9 +52,11 @@ WhoAmI 是一套面向个人的 Wiki 和 AI 代理工作约定。你可以把日
 
 首次启动会自动安装 Node 和 Pi 依赖，并引导填写模型的完整 Chat Completions 接口地址、模型名称和 API 密钥。密钥输入不会显示，以明文保存在 Git 忽略的本机文件中，不要分享该文件；已有配置或 `WHOAMI_CHAT_ENDPOINT`、`WHOAMI_CHAT_MODEL`、`WHOAMI_CHAT_API_KEY` 环境变量仍可使用。WhoAmI 不提供模型或 API 密钥；远程模型会接收确认发送的内容，可能产生费用。
 
-以后再次打开启动文件即可进入对话；需要更换模型时，在项目目录的终端运行 `npm start -- --configure`，按提示修改。
+以后再次打开启动文件即可进入对话；在对话中输入 `/model` 可配置或更换模型，输入 `/` 可查看命令。
 
-终端界面支持多行输入、滚动和流式回复：Enter 发送，Shift+Enter 或 Ctrl+J 换行，PageUp / PageDown 滚动，Ctrl+C 中断或退出。对话默认不保存；使用 `npm start -- --save` 保存到 Git 忽略的 `system/pi-sessions/`，使用 `npm start -- --resume` 继续最近的会话。`/demo` 进入隔离的演示模式，`/normal` 返回；`/sensitive 问题` 明确允许本轮查询健康或身份资料，`/semantic 问题` 明确启用语义检索。写入状态或画像前需要确认内容。
+首次聊天时可以选择直接聊，或导入以前的对话。输入 `/import` 可查看入口；ChatGPT 和 Claude 可打开官方网页申请导出，下载 ZIP 后放到 `data/00-inbox/chats/`，再告诉助手导入。本机 Codex、Claude Code、OpenCode 对话也可以按需导入。
+
+终端界面支持多行输入、滚动和流式回复：Enter 发送，Shift+Enter 或 Ctrl+J 换行，PageUp / PageDown 滚动，Ctrl+C 中断或退出。使用远程聊天模型时，每次会话首次发送前确认一次：聊天上下文及按需读取的档案可能发送给该模型；切换模型后重新确认。对话默认不保存；使用 `npm start -- --save` 保存到 Git 忽略的 `system/pi-sessions/`，使用 `npm start -- --resume` 继续最近的会话。`/demo` 进入隔离的演示模式，`/normal` 返回；`/sensitive 问题` 明确允许本轮查询健康或身份资料，`/semantic 问题` 明确启用语义检索。写入状态或画像前需要确认内容。
 
 Pi 终端助手提供受限档案工具，可在确认后导入收集箱中的 ChatGPT / Claude 官方导出或本机会话。网页同步还未接入 Pi。项目的日常工作流可按需读取，但涉及尚未迁移的命令需要使用原有工具。
 
