@@ -179,6 +179,71 @@ test('导入引导在用户选择平台后打开对应入口', { skip: !runTui }
   terminal.send('/quit'); terminal.send('\r'); await running;
 });
 
+test('界面可修改显示名称并配置、增量更新本地 embedding 索引', { skip: !runTui }, async t => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'whoami-tui-settings-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  await fs.mkdir(path.join(root, 'system/rules'), { recursive: true });
+  await fs.mkdir(path.join(root, 'data/60-wiki/self'), { recursive: true });
+  await fs.writeFile(path.join(root, 'AGENTS.md'), '规则');
+  await fs.writeFile(path.join(root, 'system/rules/first-run.md'), '规则');
+  await fs.writeFile(path.join(root, 'data/60-wiki/self/current.md'), '一条记录');
+  const requests = [];
+  const server = http.createServer(async (req, res) => {
+    let body = ''; for await (const chunk of req) body += chunk;
+    const payload = JSON.parse(body); requests.push({ payload, auth: req.headers.authorization });
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ data: payload.input.map((_, index) => ({ index, embedding: [1, 2] })) }));
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  const terminal = new FakeTerminal(), endpoint = `http://127.0.0.1:${server.address().port}/v1/embeddings`;
+  const config = { endpoint: 'http://localhost/v1/chat/completions', baseUrl: 'http://localhost/v1', modelId: 'fake', key: '', isRemote: false };
+  const running = runTui({ root, terminal, config });
+  await until(() => terminal.input); terminal.send('/name'); terminal.send('\r');
+  await until(() => terminal.output.includes('项目名称'));
+  terminal.send('我的档案'); terminal.send('\r'); await until(() => terminal.output.includes('名称已更新'));
+  assert.equal(JSON.parse(await fs.readFile(path.join(root, 'system/config.json'))).project_name, '我的档案');
+  terminal.send('/embedding'); terminal.send('\r'); await until(() => terminal.output.includes('Embedding 接口地址'));
+  terminal.send(endpoint); terminal.send('\r'); await until(() => terminal.output.includes('Embedding 模型名称'));
+  terminal.send('fake-embedding'); terminal.send('\r'); await until(() => terminal.output.includes('API 密钥'));
+  terminal.send('embedding-secret'); await until(() => terminal.output.includes('****************'));
+  terminal.send('\r'); await until(() => terminal.output.includes('语义检索设置已保存'));
+  assert.ok(!terminal.output.includes('embedding-secret')); assert.equal(requests.length, 0);
+  terminal.send('/embedding'); terminal.send('\r'); await until(() => terminal.output.includes('语义检索：1 设置'));
+  terminal.send('2'); terminal.send('\r'); await until(() => terminal.output.includes('索引已更新：1 个片段'));
+  assert.equal(requests.length, 1); assert.equal(requests[0].auth, 'Bearer embedding-secret');
+  const beforeMenu = terminal.output.length;
+  terminal.send('/embedding'); terminal.send('\r');
+  await until(() => terminal.output.slice(beforeMenu).includes('语义检索：1 设置'));
+  terminal.send('2'); terminal.send('\r'); await until(() => terminal.output.includes('索引已是最新'));
+  assert.equal(requests.length, 1);
+  const beforeRebuild = terminal.output.length;
+  terminal.send('/embedding'); terminal.send('\r');
+  await until(() => terminal.output.slice(beforeRebuild).includes('语义检索：1 设置'));
+  terminal.send('4'); terminal.send('\r'); await until(() => requests.length === 2);
+  await new Promise(resolve => setTimeout(resolve, 100));
+  terminal.send('/quit'); terminal.send('\r'); await running;
+});
+
+test('远程 embedding 建索引未获同意时不发送档案', { skip: !runTui }, async t => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'whoami-tui-embedding-remote-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  await fs.mkdir(path.join(root, 'system/rules'), { recursive: true });
+  await fs.mkdir(path.join(root, 'data/60-wiki/self'), { recursive: true });
+  await fs.writeFile(path.join(root, 'AGENTS.md'), '规则');
+  await fs.writeFile(path.join(root, 'system/rules/first-run.md'), '规则');
+  await fs.writeFile(path.join(root, 'data/60-wiki/self/current.md'), '私人片段');
+  await fs.writeFile(path.join(root, 'system/embedding.json'), JSON.stringify({ provider: 'openai-compatible', endpoint: 'https://example.invalid/v1/embeddings', model: 'fake' }));
+  const config = { endpoint: 'http://localhost/v1/chat/completions', baseUrl: 'http://localhost/v1', modelId: 'fake', key: '', isRemote: false };
+  const terminal = new FakeTerminal(), running = runTui({ root, terminal, config });
+  await until(() => terminal.input); terminal.send('/embedding'); terminal.send('\r');
+  await until(() => terminal.output.includes('语义检索：1 设置')); terminal.send('2'); terminal.send('\r');
+  await until(() => terminal.output.includes('允许？')); terminal.send('\r');
+  await until(() => terminal.output.includes('已拒绝'));
+  await assert.rejects(fs.stat(path.join(root, 'system/cache/embedding.sqlite3')), { code: 'ENOENT' });
+  terminal.send('/quit'); terminal.send('\r'); await running;
+});
+
 test('切换模型后，远程发送需要重新获得会话授权', { skip: !runTui }, async t => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'whoami-tui-model-consent-'));
   t.after(() => fs.rm(root, { recursive: true, force: true }));

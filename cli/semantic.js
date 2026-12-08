@@ -6,13 +6,10 @@ import { inventory } from './search.js';
 const hash = text => createHash('sha256').update(text).digest('hex');
 const asciiJson = value => JSON.stringify(value).replace(/[\u007f-\uffff]/g, c => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`);
 
-export async function loadEmbeddingConfig(root, env = process.env) {
-  let cfg;
-  try { cfg = JSON.parse(await fs.readFile(path.join(root, 'system/embedding.json'), 'utf8')); }
-  catch { throw new Error('无法读取语义检索配置 system/embedding.json'); }
+export function parseEmbeddingConfig(cfg, env = process.env, localSecret = null) {
   if (!cfg || typeof cfg !== 'object' || Array.isArray(cfg)) throw new Error('语义检索配置格式无效');
   if (cfg.provider !== 'openai-compatible') throw new Error('Node 语义检索目前支持 OpenAI 兼容 embedding 接口；本地模型可通过本机兼容服务连接。');
-  if (['api_key', 'token', 'secret'].some(key => Object.hasOwn(cfg, key))) throw new Error('密钥必须通过环境变量提供');
+  if (['api_key', 'token', 'secret'].some(key => Object.hasOwn(cfg, key))) throw new Error('密钥不能写在 embedding 配置文件中');
   if (typeof cfg.model !== 'string' || !cfg.model.trim()) throw new Error('请配置 embedding 模型名称');
   let endpoint;
   try { endpoint = new URL(cfg.endpoint); } catch { throw new Error('embedding 接口地址无效'); }
@@ -21,13 +18,27 @@ export async function loadEmbeddingConfig(root, env = process.env) {
       !(endpoint.protocol === 'https:' || (local && endpoint.protocol === 'http:'))) throw new Error('远程接口必须使用 HTTPS，本机允许 HTTP，且不能包含凭据或参数');
   const name = cfg.api_key_env ?? '';
   if (typeof name !== 'string' || (name && !/^[A-Za-z_][A-Za-z0-9_]*$/.test(name))) throw new Error('密钥环境变量名称无效');
-  const key = name ? env[name] : '';
+  const key = (name && env[name]) || (localSecret?.endpoint === endpoint.toString() && typeof localSecret.key === 'string' ? localSecret.key : '') || '';
   const batchSize = cfg.batch_size ?? 16, maxChars = cfg.max_chunk_chars ?? 1200, minScore = cfg.min_score ?? 0, revision = cfg.revision ?? '1';
   if (!Number.isInteger(batchSize) || batchSize < 1 || batchSize > 64 || !Number.isInteger(maxChars) || maxChars < 100 || maxChars > 8000 ||
       typeof minScore !== 'number' || !Number.isFinite(minScore) || minScore < -1 || minScore > 1 || typeof revision !== 'string') throw new Error('embedding 配置参数无效');
   // Preserve the Python cache namespace, including its ASCII JSON encoding.
   const namespace = hash(asciiJson([cfg.provider, cfg.endpoint, cfg.model, revision, 'document-v2']));
   return { endpoint: endpoint.toString(), model: cfg.model, key, keyEnv: name, remote: !local, batchSize, maxChars, minScore, namespace };
+}
+
+export async function loadEmbeddingConfig(root, env = process.env) {
+  let cfg, secret = null;
+  try { cfg = JSON.parse(await fs.readFile(path.join(root, 'system/embedding.json'), 'utf8')); }
+  catch { throw new Error('无法读取语义检索配置 system/embedding.json'); }
+  const file = path.join(root, 'system/embedding-secret.json');
+  try {
+    const stat = await fs.lstat(file);
+    if (!stat.isFile() || stat.isSymbolicLink()) throw new Error('embedding 密钥文件必须是普通文件');
+    secret = JSON.parse(await fs.readFile(file, 'utf8'));
+    if (!secret || typeof secret !== 'object' || Array.isArray(secret)) throw new Error('embedding 密钥文件无效');
+  } catch (error) { if (error.code !== 'ENOENT') throw new Error('无法读取本机 embedding 密钥'); }
+  return parseEmbeddingConfig(cfg, env, secret);
 }
 
 export async function collectChunks(root, maxChars) {

@@ -19,7 +19,7 @@
 
 1. 将 `system/embedding.example.json` 复制为 `system/embedding.json`。
 2. 填写完整 `endpoint`（例如服务商提供的 `/v1/embeddings` 地址）和 `model`。远程服务必须使用 HTTPS；本机回环地址可使用 HTTP。当前不支持需要 URL 查询参数的接口。
-3. 设置 `api_key_env` 指向的环境变量，值为你的密钥。不要把密钥写进 JSON、聊天或仓库。服务无需密钥时可将 `api_key_env` 留空。
+3. 设置 `api_key_env` 指向的环境变量，值为你的密钥。Pi 界面也可通过 `/embedding` 设置本机密钥；它以明文保存在 Git 忽略的 `system/embedding-secret.json`，不要分享该文件。环境变量优先于本机密钥，密钥只用于对应的接口地址。服务无需密钥时可将 `api_key_env` 留空。
 4. 用户当次明确同意后，才运行：
 
    ```bash
@@ -34,7 +34,7 @@ Windows PowerShell 可使用 `Copy-Item` 复制配置示例，macOS / Linux 可�
 
 两种方式均可按模型调整 `batch_size`（1–64）、`max_chunk_chars`（100–8000）和 `min_score`（-1 到 1）。相似度阈值因模型而异；更换同一路径或同名模型的内容时，修改 `revision` 以隔离旧缓存。
 
-Node 版使用 `node bin/whoami.js semantic status` 查看索引，`semantic index` 建立或增量更新索引，`semantic search <问题>` 查询已建立的索引。远程服务须在每次命令中加 `--allow-remote` 才能发送新增段落或查询；默认排除健康、身份和演示目录。Pi 对话中可用 `/semantic 问题` 启用查询。
+Node 版使用 `node bin/whoami.js semantic status` 查看索引，`semantic index` 建立或增量更新索引，`semantic search <问题>` 查询已建立的索引。远程服务须在每次命令中加 `--allow-remote` 才能发送新增段落或查询；默认排除健康、身份和演示目录。Pi 对话中可用 `/embedding` 配置、查看和增量更新索引，用 `/semantic 问题` 查询；远程 embedding 的每次索引或查询仍需单独确认。
 
 仅支持 Markdown 和 TXT。段落作为相似度候选，返回原文件路径与行号；必须回查上下文、确认状态、日期和冲突，相似度不是事实置信度。服务或模型错误不会悄悄切换到其他服务。
 

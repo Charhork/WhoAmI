@@ -19,7 +19,7 @@
 
 1. 检查 `.gitignore` 和 Git 已跟踪文件：忽略规则不会保护已经跟踪的模板；健康、画像、规划等文件填入个人资料后可能被提交。只公开代码和空模板。
    Git 用户可自行启用 `git config core.hooksPath .githooks`，提交时检查个人目录和 `INDEX.md`；该检查可被绕过，无法保护历史提交或替代人工检查。启用前请确认不会覆盖已有 hooks 配置。
-2. 在要分享的副本中，移除 `system/chat-secret.json`（可能包含明文 API 密钥）、`system/tools/.browser/`（登录态）、`system/pi-sessions/`（对话）、`system/local-import-state.json` 和所有 `state.json`（可能含会话 ID 与标题）。检查 `system/chat-model.json`、`system/embedding.json`、`system/config.json` 和 `system/cache/`，按内容移除不应分享的配置与缓存。
+2. 在要分享的副本中，移除 `system/chat-secret.json` 和 `system/embedding-secret.json`（可能包含明文 API 密钥）、`system/tools/.browser/`（登录态）、`system/pi-sessions/`（对话）、`system/local-import-state.json` 和所有 `state.json`（可能含会话 ID 与标题）。检查 `system/chat-model.json`、`system/embedding.json`、`system/config.json` 和 `system/cache/`，按内容移除不应分享的配置与缓存。
 3. 如保留了旧版 `99-meta/`，也要检查并清理其中的密钥、配置、浏览器登录态、状态、日志、报告和缓存；`.gitignore` 不会从直接分享的文件夹中移除这些文件。
 4. 清理 `system/logs/` 与 `system/reports/`，并搜索真实姓名、公司、住址、手机号、证件号和 API 密钥。检查 Git 历史以及其他可能包含个人资料的文件。
 

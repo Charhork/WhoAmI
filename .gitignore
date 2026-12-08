@@ -73,6 +73,7 @@ system/reports/*.md
 # 用户自己的配置
 system/config.json
 system/embedding.json
+system/embedding-secret.json
 system/chat-model.json
 system/chat-secret.json
 system/.cli-auth.json

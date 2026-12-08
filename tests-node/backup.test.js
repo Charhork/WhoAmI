@@ -13,12 +13,14 @@ test('备份、验证和恢复保留档案并排除密钥；不覆盖已有目�
   await fs.mkdir(path.join(root, 'system'), { recursive: true });
   await fs.writeFile(path.join(root, 'data/10-journal/note.md'), '原始记录');
   await fs.writeFile(path.join(root, 'system/chat-secret.json'), '不应备份');
+  await fs.writeFile(path.join(root, 'system/embedding-secret.json'), '不应备份');
   await assert.rejects(createBackup(root, path.join(root, 'backup.zip')), /项目目录之外/);
   assert.equal((await createBackup(root, archive)).count, 1);
   assert.deepEqual(await verifyBackup(archive), ['data/10-journal/note.md']);
   assert.equal((await restoreBackup(archive, restored)).count, 1);
   assert.equal(await fs.readFile(path.join(restored, 'data/10-journal/note.md'), 'utf8'), '原始记录');
   await assert.rejects(fs.stat(path.join(restored, 'system/chat-secret.json')), { code: 'ENOENT' });
+  await assert.rejects(fs.stat(path.join(restored, 'system/embedding-secret.json')), { code: 'ENOENT' });
   await assert.rejects(restoreBackup(archive, restored), { code: 'EEXIST' });
   await assert.rejects(createBackup(root, archive), { code: 'EEXIST' });
 });

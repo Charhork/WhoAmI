@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const folders = ['00-inbox', '10-journal', '20-health', '30-life', '35-plans', '40-projects',
   '45-learning', '50-knowledge', '55-media', '60-wiki', '90-archive'];
-const files = new Set(['INDEX.md', 'system/config.json', 'system/embedding.json', 'system/chat-model.json',
+const files = new Set(['INDEX.md', 'system/config.json', 'system/embedding.json', 'system/embedding-secret.json', 'system/chat-model.json',
   'system/chat-secret.json', 'system/.cli-auth.json', 'system/local-import-state.json', '99-meta/config.json', '99-meta/embedding.json', '99-meta/chat-model.json',
   '99-meta/chat-secret.json', 'system/tools/chatexport/state.json', 'system/tools/chatexport/core/watch-state.json',
   'system/tools/doubao/state.json', '99-meta/tools/chatexport/state.json',

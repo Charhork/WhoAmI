@@ -25,7 +25,7 @@
 | 健康与其他个人档案 | `data/20-health/`、`data/35-plans/`、`data/60-wiki/self/` 等 | 部分空模板已被 Git 跟踪；填入的内容可能被提交 |
 | 浏览器登录态 | `system/tools/.browser/` | 否 |
 | 增量基线（含会话标题） | `system/tools/**/state.json` | 否 |
-| 网页问答密钥（明文） | `system/chat-secret.json` | 默认忽略 |
+| 模型密钥（明文） | `system/chat-secret.json`、`system/embedding-secret.json` | 默认忽略 |
 | 模型配置和向量缓存 | `system/chat-model.json`、`system/embedding.json`、`system/cache/` | 默认忽略 |
 | 代码、规则、空模板 | 其余已跟踪文件 | 是 |
 

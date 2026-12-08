@@ -3,6 +3,8 @@ import { Container, Editor, Input, Markdown, ProcessTerminal, ScrollView, Text, 
 import { createSession, loadChatConfig } from './session.js';
 import { configureFirstRun } from '../../cli/onboarding.js';
 import { openExportGuide } from '../../cli/export-guide.js';
+import { getProjectName, setProjectName, getEmbeddingSettings, setEmbeddingSettings } from '../../cli/ui-settings.js';
+import { loadEmbeddingConfig, indexStatus, buildIndex } from '../../cli/semantic.js';
 
 const color = (code, value) => `\x1b[${code}m${value}\x1b[0m`;
 const green = value => color('32', value), dim = value => color('2', value), bold = value => color('1', value);
@@ -16,6 +18,7 @@ const toolNames = { whoami_read: '读取档案', whoami_search: '搜索档案', 
   whoami_open_export: '打开导出入口' };
 const commands = [
   { value: '/model', description: '设置模型' }, { value: '/help', description: '查看命令' },
+  { value: '/name', description: '修改项目名称' }, { value: '/embedding', description: '设置语义检索' },
   { value: '/import', description: '导入历史对话' },
   { value: '/demo', description: '进入演示' }, { value: '/normal', description: '返回个人档案' },
   { value: '/sensitive', description: '查询健康或身份资料' }, { value: '/semantic', description: '语义检索' },
@@ -28,6 +31,8 @@ class HiddenInput extends Input {
 
 export async function runTui({ root, config, persistence = 'memory', terminal = new ProcessTerminal(), openExport = openExportGuide }) {
   const access = { sensitive: false, demo: false, semantic: false, remoteAllowed: false };
+  let projectName = 'WhoAmI', nameError = false;
+  try { projectName = await getProjectName(root); } catch { nameError = true; }
   const tui = new TuiAltScreen(terminal, false, undefined, { mouse: true });
   const transcript = new Container(), scroll = new ScrollView(transcript, { follow: 'end', primary: true, scrollbar: 'auto' });
   const header = new Text(), status = new Text(), inputArea = new Container();
@@ -60,7 +65,7 @@ export async function runTui({ root, config, persistence = 'memory', terminal = 
   const exited = new Promise(resolve => { resolveExit = resolve; });
   const refresh = () => tui.requestRender();
   const add = (text, style = x => x) => { transcript.addChild(new Text(style(safe(text)), 1, 0)); refresh(); };
-  const updateHeader = () => header.setText(`${bold(' WhoAmI ')} ${dim('│')} ${access.demo ? '演示模式' : '个人档案'} ${dim('│')} ${safe(config.modelId)} ${dim('│')} ${config.isRemote ? '远程模型' : '本机模型'}`);
+  const updateHeader = () => header.setText(`${bold(` ${safe(projectName)} `)} ${dim('│')} ${access.demo ? '演示模式' : '个人档案'} ${dim('│')} ${safe(config.modelId)} ${dim('│')} ${config.isRemote ? '远程模型' : '本机模型'}`);
   const setStatus = value => { status.setText(value ? dim(` ${safe(value)}`) : ''); refresh(); };
 
   const consent = question => new Promise(resolve => {
@@ -85,7 +90,6 @@ export async function runTui({ root, config, persistence = 'memory', terminal = 
 
   const askField = (question, { secret = false } = {}) => new Promise((resolve, reject) => {
     if (closed || pendingField) { reject(new Error('设置已取消')); return; }
-    add(`\n${question}`, dim);
     const field = secret ? new HiddenInput({ prompt: ' ' }) : new Input({ prompt: ' ' });
     const finish = (value, cancelled = false) => {
       if (!pendingField) return;
@@ -96,7 +100,7 @@ export async function runTui({ root, config, persistence = 'memory', terminal = 
     field.onSubmit = value => finish(value);
     field.onEscape = pendingField;
     inputArea.clear(); inputArea.addChild(field); tui.setFocus(field);
-    setStatus('Enter 确认 · Esc 取消');
+    setStatus(`${question}  Enter 确认 · Esc 取消`);
   });
 
   const resetSession = async (mode = 'memory') => {
@@ -105,7 +109,7 @@ export async function runTui({ root, config, persistence = 'memory', terminal = 
     session.subscribe(event => {
       if (event.type === 'message_update' && event.assistantMessageEvent.type === 'text_delta') {
         if (!currentAnswer) {
-          add('\nWhoAmI', green);
+          add(`\n${projectName}`, green);
           currentAnswer = new Markdown('', 1, 0, markdownTheme);
           answerText = ''; transcript.addChild(currentAnswer);
         }
@@ -132,7 +136,7 @@ export async function runTui({ root, config, persistence = 'memory', terminal = 
         (Array.isArray(message.content) ? message.content.filter(part => part?.type === 'text').map(part => part.text).join('\n') : '');
       if (!contents) continue;
       if (message.role === 'assistant') {
-        add('\nWhoAmI', green);
+        add(`\n${projectName}`, green);
         transcript.addChild(new Markdown(safe(contents), 1, 0, markdownTheme));
       } else add(`\n你\n${contents}`, bold);
     }
@@ -155,8 +159,40 @@ export async function runTui({ root, config, persistence = 'memory', terminal = 
         return;
       }
       if (question === '/' || question === '/help') {
-        add('命令：/model 设置模型 · /import 导入对话 · /demo 演示 · /normal 返回 · /sensitive 问题 · /semantic 问题 · /quit 退出', dim);
+        add('命令：/model 模型 · /name 名称 · /embedding 语义检索 · /import 导入 · /demo 演示 · /normal 返回 · /sensitive 问题 · /semantic 问题 · /quit 退出', dim);
         return;
+      }
+      if (question === '/name') {
+        const next = await askField(`项目名称（当前：${projectName}，回车保留）：`);
+        if (next) { projectName = await setProjectName(root, next); updateHeader(); add('名称已更新。', green); }
+        return;
+      }
+      if (question === '/embedding') {
+        const current = await getEmbeddingSettings(root);
+        const action = current.exists ? await askField('语义检索：1 设置 · 2 更新索引 · 3 查看状态 · 4 重建索引 · 回车取消：') : '1';
+        if (!action) return;
+        if (action === '1') {
+          const endpoint = await askField(`Embedding 接口地址${current.value.endpoint ? '（回车保留）' : ''}：`) || current.value.endpoint || '';
+          const model = await askField(`Embedding 模型名称${current.value.model ? '（回车保留）' : ''}：`) || current.value.model || '';
+          const key = await askField('API 密钥（输入隐藏、明文存本机；回车保留或跳过）：', { secret: true });
+          const saved = await setEmbeddingSettings(root, { endpoint, model, key });
+          add('语义检索设置已保存。输入 /embedding 可更新索引。', green);
+          if (saved.keyEnv) add(`若环境变量 ${saved.keyEnv} 已设置，它优先于本机密钥。`, dim);
+          if (saved.otherStoredKey && !(saved.keyEnv && process.env[saved.keyEnv])) add('已有密钥属于其他接口；当前接口未配置密钥。', dim);
+          return;
+        }
+        if (action === '2' || action === '3' || action === '4') {
+          const embedding = await loadEmbeddingConfig(root), state = await indexStatus(root, embedding);
+          if (state.errors.length) throw new Error(`有 ${state.errors.length} 个文件读取失败，未更新索引`);
+          if (action === '3') { add(`索引：${state.indexed}/${state.total}，待更新 ${state.pending}。`, dim); return; }
+          const rebuild = action === '4', count = rebuild ? state.total : state.pending;
+          if (!count) { add(rebuild ? '没有可索引的内容。' : '索引已是最新。', green); return; }
+          if (embedding.remote && !await consent(`将 ${count} 个${rebuild ? '' : '新增或变更的'}档案片段发送到 ${embedding.endpoint} ${rebuild ? '重建' : '更新'}索引，可能产生费用。允许？`)) return;
+          setStatus('正在更新索引…');
+          const built = await buildIndex(root, embedding, { allowRemote: embedding.remote, rebuild, expectedSnapshot: rebuild ? state.snapshot : state.pendingSnapshot });
+          add(`索引已更新：${built.processed} 个片段。`, green); return;
+        }
+        throw new Error('请选择 1、2、3 或 4');
       }
       if (question === '/model') {
         add(`当前模型：${config.modelId}\n当前接口：${config.endpoint}`, dim);
@@ -216,6 +252,7 @@ export async function runTui({ root, config, persistence = 'memory', terminal = 
   try {
     await resetSession(persistence);
     updateHeader();
+    if (nameError) add('无法读取项目名称设置，可检查本机配置。', dim);
     if (persistence === 'resume') showHistory();
     add('输入问题开始，输入 / 查看命令。', dim);
     tui.setFocus(editor); tui.start();

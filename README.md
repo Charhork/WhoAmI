@@ -52,7 +52,7 @@ WhoAmI 是一套面向个人的 Wiki 和 AI 代理工作约定。你可以把日
 
 首次启动会自动安装 Node 和 Pi 依赖，并引导填写模型的完整 Chat Completions 接口地址、模型名称和 API 密钥。密钥输入不会显示，以明文保存在 Git 忽略的本机文件中，不要分享该文件；已有配置或 `WHOAMI_CHAT_ENDPOINT`、`WHOAMI_CHAT_MODEL`、`WHOAMI_CHAT_API_KEY` 环境变量仍可使用。WhoAmI 不提供模型或 API 密钥；远程模型会接收确认发送的内容，可能产生费用。
 
-以后再次打开启动文件即可进入对话；在对话中输入 `/model` 可配置或更换模型，输入 `/` 可查看命令。
+以后再次打开启动文件即可进入对话；输入 `/` 查看命令：`/model` 设置聊天模型，`/name` 修改界面显示名称，`/embedding` 配置语义检索并更新索引。修改名称不会重命名文件夹。
 
 首次聊天时可以选择直接聊，或导入以前的对话。输入 `/import` 可查看入口；ChatGPT 和 Claude 可打开官方网页申请导出，下载 ZIP 后放到 `data/00-inbox/chats/`，再告诉助手导入。本机 Codex、Claude Code、OpenCode 对话也可以按需导入。
 
@@ -123,7 +123,7 @@ python system/tools/retrieve.py 跳槽 --question "我上次换工作时考虑�
 
 ### 可选：配置语义检索
 
-复制 `system/embedding.example.json` 为 `system/embedding.json`，填写 OpenAI 兼容 embedding 接口和模型；本机服务可使用 HTTP，远程服务使用 HTTPS。密钥放在配置指定的环境变量中。Node 版使用 Node 自带的 SQLite（Node 22 可能提示实验性警告），和旧版同模型同配置的向量缓存兼容。
+在终端助手中可用 `/embedding` 配置、更新或重建索引。也可复制 `system/embedding.example.json` 为 `system/embedding.json`，填写 OpenAI 兼容 embedding 接口和模型；本机服务可使用 HTTP，远程服务使用 HTTPS。密钥可放在配置指定的环境变量中，或通过终端助手保存在本机。Node 版使用 Node 自带的 SQLite（Node 22 可能提示实验性警告），和旧版同模型同配置的向量缓存兼容。
 
 ```bash
 node bin/whoami.js semantic status
@@ -189,7 +189,7 @@ python system/tools/backup.py verify <备份.zip>
 python system/tools/backup.py restore <备份.zip> <尚不存在的目录>
 ```
 
-备份包含个人数据目录、索引、规则、项目 skill、部分本机配置和导入状态；Node 版还包含可选保存的 Pi 会话。不包含聊天模型配置 `system/chat-model.json`、聊天 API 密钥 `system/chat-secret.json`、工具代码、虚拟环境或浏览器登录态。恢复到新目录后，可将数据按需合并到新的项目副本。
+备份包含个人数据目录、索引、规则、项目 skill、部分本机配置和导入状态；Node 版还包含可选保存的 Pi 会话。不包含聊天模型配置 `system/chat-model.json`、聊天密钥 `system/chat-secret.json`、embedding 密钥 `system/embedding-secret.json`、工具代码、虚拟环境或浏览器登录态。恢复到新目录后，可将数据按需合并到新的项目副本。
 
 ## 项目文档
 
