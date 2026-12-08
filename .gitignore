@@ -60,6 +60,7 @@ system/tools/*.log
 __pycache__/
 *.pyc
 .venv/
+node_modules/
 .DS_Store
 Thumbs.db
 
@@ -74,8 +75,12 @@ system/config.json
 system/embedding.json
 system/chat-model.json
 system/chat-secret.json
+system/.cli-auth.json
+system/local-import-state.json
+system/local-import-state.json.*
 system/.chat-*.tmp
 system/cache/
+system/pi-sessions/
 
 # 本机 OpenCode 专用配置；跨代理 skill 放在 .agents/skills/
 .opencode/

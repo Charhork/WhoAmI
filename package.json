@@ -1,0 +1,21 @@
+{
+  "name": "whoami-local",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "本地个人档案与 AI 终端助手",
+  "bin": {
+    "whoami": "./bin/whoami.js"
+  },
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "start": "node bin/whoami.js",
+    "test": "node --test tests-node/*.test.js"
+  },
+  "dependencies": {
+    "yauzl": "^3.4.0",
+    "yazl": "^3.3.1"
+  }
+}

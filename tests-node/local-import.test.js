@@ -1,0 +1,73 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { ingestLocal, scanLocal } from '../cli/local-import.js';
+
+test('Codex 本机会话沿用旧进度，增量导入且不跨过未完成记录', async t => {
+  const temp = await fs.mkdtemp(path.join(os.tmpdir(), 'whoami-local-'));
+  t.after(() => fs.rm(temp, { recursive: true, force: true }));
+  const root = path.join(temp, 'project'), home = path.join(temp, 'home');
+  const source = path.join(home, '.codex/sessions/2026/test.jsonl');
+  await fs.mkdir(path.dirname(source), { recursive: true });
+  await fs.mkdir(path.join(root, 'system/tools/chatexport'), { recursive: true });
+  const line = value => `${JSON.stringify(value)}\n`;
+  const meta = line({ type: 'session_meta', payload: { id: 's1', cwd: '/demo' } });
+  const user = line({ type: 'response_item', payload: { type: 'message', role: 'user', id: 'u1', content: [{ type: 'input_text', text: '已导入问题' }] } });
+  const assistant = line({ type: 'response_item', payload: { type: 'message', role: 'assistant', id: 'a1', content: [{ type: 'output_text', text: '新增回答' }] } });
+  await fs.writeFile(source, `${meta}${user}${assistant}{"type":`);
+  await fs.writeFile(path.join(root, 'system/tools/chatexport/state.json'), JSON.stringify({ codex: { s1: { cursor: { kind: 'offset', value: Buffer.byteLength(meta + user) } } } }));
+  assert.equal((await scanLocal(home)).codex.length, 1);
+  const preview = await ingestLocal(root, 'codex', { home, dryRun: true });
+  assert.equal(preview.messages, 1);
+  await assert.rejects(fs.stat(path.join(root, 'system/local-import-state.json')), { code: 'ENOENT' });
+  assert.equal((await ingestLocal(root, 'codex', { home })).messages, 1);
+  assert.equal((await ingestLocal(root, 'codex', { home })).messages, 0);
+  const dir = path.join(root, 'data/00-inbox/chats/local/codex');
+  const entries = await fs.readdir(dir); assert.equal(entries.length, 1);
+  const text = await fs.readFile(path.join(dir, entries[0]), 'utf8');
+  assert.match(text, /新增回答/); assert.doesNotMatch(text, /已导入问题/); assert.match(text, /byte_offset/);
+  await fs.appendFile(source, '"unused"}\n');
+  assert.equal((await ingestLocal(root, 'codex', { home })).messages, 0);
+  const next = line({ type: 'response_item', payload: { type: 'message', role: 'user', content: [{ type: 'input_text', text: '新的问题' }] } });
+  await fs.appendFile(source, next);
+  assert.equal((await ingestLocal(root, 'codex', { home })).messages, 1);
+  assert.equal((await fs.readdir(dir)).length, 2);
+  const final = JSON.stringify({ type: 'response_item', payload: { type: 'message', role: 'user', content: [{ type: 'input_text', text: '最后无换行' }] } });
+  await fs.appendFile(source, final);
+  assert.equal((await ingestLocal(root, 'codex', { home })).messages, 1);
+  await fs.appendFile(source, '\n');
+  assert.equal((await ingestLocal(root, 'codex', { home })).messages, 0);
+});
+
+test('OpenCode 数据库只读导入并按消息 ID 增量更新', async t => {
+  const temp = await fs.mkdtemp(path.join(os.tmpdir(), 'whoami-open-'));
+  t.after(() => fs.rm(temp, { recursive: true, force: true }));
+  const root = path.join(temp, 'project'), home = path.join(temp, 'home'), file = path.join(home, '.local/share/opencode/opencode.db');
+  await fs.mkdir(path.dirname(file), { recursive: true });
+  const { DatabaseSync } = await import('node:sqlite');
+  const db = new DatabaseSync(file);
+  db.exec('CREATE TABLE session_v2 (id TEXT, title TEXT, directory TEXT, time_updated INTEGER); CREATE TABLE session_message (id TEXT, session_id TEXT, type TEXT, time_created INTEGER, data TEXT, seq INTEGER);');
+  db.prepare('INSERT INTO session_v2 VALUES(?,?,?,?)').run('s1', '标题', '/x', 1);
+  db.prepare('INSERT INTO session_message VALUES(?,?,?,?,?,?)').run('m1', 's1', 'user', 1, JSON.stringify({ text: '第一个问题' }), 1);
+  assert.equal((await ingestLocal(root, 'opencode', { home })).messages, 1);
+  assert.equal((await ingestLocal(root, 'opencode', { home })).messages, 0);
+  db.prepare('INSERT INTO session_message VALUES(?,?,?,?,?,?)').run('m2', 's1', 'assistant', 2, JSON.stringify({ content: [{ type: 'text', text: '第二条' }] }), 2);
+  assert.equal((await ingestLocal(root, 'opencode', { home })).messages, 1);
+  db.close();
+});
+
+test('Claude Code 格式错误时不推进进度，修复后可导入', async t => {
+  const temp = await fs.mkdtemp(path.join(os.tmpdir(), 'whoami-claude-code-'));
+  t.after(() => fs.rm(temp, { recursive: true, force: true }));
+  const root = path.join(temp, 'project'), home = path.join(temp, 'home'), source = path.join(home, '.claude/projects/demo/test.jsonl');
+  await fs.mkdir(path.dirname(source), { recursive: true });
+  const line = value => `${JSON.stringify(value)}\n`;
+  const first = line({ type: 'user', uuid: 'u1', message: { content: '第一条' } });
+  await fs.writeFile(source, `${first}{broken}\n`);
+  await assert.rejects(ingestLocal(root, 'claude-code', { home }), /记录无效/);
+  await assert.rejects(fs.stat(path.join(root, 'system/local-import-state.json')), { code: 'ENOENT' });
+  await fs.writeFile(source, first + line({ type: 'assistant', uuid: 'a1', message: { content: [{ type: 'text', text: '第二条' }] } }));
+  assert.equal((await ingestLocal(root, 'claude-code', { home })).messages, 2);
+});

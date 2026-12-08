@@ -44,7 +44,7 @@ def retrieve(root, question, terms, alternate=(), level="auto", source=None, exa
     alternatives = [terms] + [[word] for word in alternate if word.strip()]
     first = initial_level(question, source, exact_date, since, until) if level == "auto" else level
     order = ["quick", "detail", "deep"]
-    stages = order[order.index(first):] if level == "auto" else [first]
+    stages = ["deep"] if semantic and level == "auto" else order[order.index(first):] if level == "auto" else [first]
     attempted = []
     for stage in stages:
         found, errors, capped, seen = [], [], False, set()

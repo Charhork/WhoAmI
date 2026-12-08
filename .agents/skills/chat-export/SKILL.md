@@ -10,22 +10,23 @@ description: 用户要求导入自己的 OpenCode、Claude Code、Codex 本机�
 ## 本机会话
 
 ```bash
-python system/tools/chatexport/chatexport.py scan
-python system/tools/chatexport/chatexport.py ingest opencode --limit 20
-python system/tools/chatexport/chatexport.py ingest claude-code --limit 20
-python system/tools/chatexport/chatexport.py ingest codex --limit 20
+node bin/whoami.js scan
+node bin/whoami.js ingest opencode --limit 20
+node bin/whoami.js ingest claude-code --limit 20
+node bin/whoami.js ingest codex --limit 20
 ```
 
-先小批量检查结果；`--all` 处理全部，`--full` 强制全量。增量状态位于 `system/tools/chatexport/state.json`，不得公开。
+先使用 `--dry-run` 预览并小批量检查结果；`--all` 处理全部。Node 版读取旧版导入游标，新进度保存在 `system/local-import-state.json`，不得公开。
 
 ## 官方导出
 
 ```bash
-python system/tools/chatexport/chatexport.py import chatgpt <文件或目录>
-python system/tools/chatexport/chatexport.py import claude <文件或目录>
+node bin/whoami.js import chatgpt <文件或目录> --dry-run
+node bin/whoami.js import chatgpt <文件或目录>
+node bin/whoami.js import claude <文件或目录>
 ```
 
-支持 ZIP、`conversations.json` 或解压目录。导入结果位于 `data/00-inbox/chats/official/`；按导入分类规则处理，不把真实内容提交到公开仓库。
+支持 ZIP、`conversations.json` 或解压目录，Node 导入前需要在项目根目录运行 `npm install`。导入结果位于 `data/00-inbox/chats/official/`，Node 版不更新旧版 Python 导入状态；按导入分类规则处理，不把真实内容提交到公开仓库。
 
 ## 网页同步
 

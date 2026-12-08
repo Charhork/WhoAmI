@@ -119,7 +119,7 @@ class EmbeddingTests(unittest.TestCase):
                 return FakeResponse(kwargs["json"]["input"])
             with mock.patch("embedding.requests.post", side_effect=fake_post), mock.patch.dict(os.environ, {"TEST_WHOAMI_KEY":"test-secret"}):
                 result = retrieve.retrieve(tmp, "职业选择", ["跳槽"], semantic=True, allow_remote=True)
-                self.assertEqual(result["level"], "quick")
+                self.assertEqual(result["level"], "deep")
                 self.assertEqual(result["results"][0]["retrieval"], "semantic")
                 self.assertIn("离职", result["results"][0]["text"])
                 self.assertEqual(len(sent), 2)
@@ -237,6 +237,52 @@ class EmbeddingTests(unittest.TestCase):
                 with self.assertRaises(embedding.EmbeddingError):
                     embedding.download_model(tmp, "example/model", Path(tmp) / "data/60-wiki/models/model")
                 self.assertEqual(len(downloads), 1)
+
+    def test_index_status_incremental_build_and_atomic_rebuild(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = self.setup_root(tmp)
+            sent = []
+            def fake_post(_url, **kw):
+                sent.append(kw['json']['input'])
+                return FakeResponse(kw['json']['input'])
+            with mock.patch.dict(os.environ, {"TEST_WHOAMI_KEY": "test-secret"}), \
+                 mock.patch('embedding.requests.post', side_effect=fake_post):
+                cfg = embedding.load_config(tmp, True)
+                status = embedding.index_status(tmp, retrieve.LEVELS['deep'], cfg)
+                self.assertEqual((status['total'], status['pending']), (1, 1))
+                self.assertFalse((Path(tmp) / 'system/cache').exists())
+                self.assertEqual(sent, [])
+                self.assertEqual(embedding.build_index(tmp, retrieve.LEVELS['deep'], cfg)['processed'], 1)
+                self.assertEqual(embedding.build_index(tmp, retrieve.LEVELS['deep'], cfg)['processed'], 0)
+                self.assertEqual(len(sent), 1)
+                source.write_text('# 职业\n\n离职以后学习新东西。\n', encoding='utf-8')
+                self.assertEqual(embedding.index_status(tmp, retrieve.LEVELS['deep'], cfg)['pending'], 1)
+                self.assertEqual(embedding.build_index(tmp, retrieve.LEVELS['deep'], cfg)['processed'], 1)
+                with mock.patch('embedding._request', side_effect=embedding.EmbeddingError('failed')):
+                    with self.assertRaises(embedding.EmbeddingError):
+                        embedding.build_index(tmp, retrieve.LEVELS['deep'], cfg, rebuild=True)
+                self.assertEqual(embedding.index_status(tmp, retrieve.LEVELS['deep'], cfg)['pending'], 0)
+                cfg['namespace'] = 'another-model'
+                self.assertEqual(embedding.index_status(tmp, retrieve.LEVELS['deep'], cfg)['pending'], 1)
+
+    def test_local_model_uses_query_and_document_encoders(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.setup_root(tmp)
+            model = Path(tmp) / 'model'
+            model.mkdir()
+            config = Path(tmp) / 'system/embedding.json'
+            config.write_text(json.dumps({'provider': 'sentence-transformers', 'model': str(model)}), encoding='utf-8')
+            calls = []
+            class FakeModel:
+                def __init__(self, *args, **kwargs): pass
+                def encode(self, texts, **kwargs): raise AssertionError('generic encoder used')
+                def encode_document(self, texts, **kwargs): calls.append('document'); return [[1., 0.] for _ in texts]
+                def encode_query(self, texts, **kwargs): calls.append('query'); return [[1., 0.] for _ in texts]
+            with mock.patch.dict(sys.modules, {'sentence_transformers': SimpleNamespace(SentenceTransformer=FakeModel)}):
+                cfg = embedding.load_config(tmp, False)
+                embedding.build_index(tmp, retrieve.LEVELS['deep'], cfg)
+                embedding.rank(tmp, '问题', retrieve.LEVELS['deep'], cfg, cached_only=True)
+            self.assertEqual(calls, ['document', 'query'])
 
 
 if __name__ == "__main__":

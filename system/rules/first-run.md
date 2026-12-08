@@ -4,11 +4,11 @@
 
 ## 演示模式（先体验，不写真实档案）
 
-仅当用户明确要求体验演示时进入演示模式，即使同时存在真实材料也不混用。演示只读取 `data/00-inbox/demo/` 中由 `demo.py` 生成的示例，不扫描或处理其他来源：
+仅当用户明确要求体验演示时进入演示模式，即使同时存在真实材料也不混用。演示只读取 `data/00-inbox/demo/` 中由演示工具生成的示例，不扫描或处理其他来源：
 
 1. 告诉用户这是虚构的演示数据（林小满，26 岁，杭州，产品设计师，猫叫团子）。
 2. 按正常流程抽取，但**只写** `data/60-wiki/self/DEMO-profile.md`，不要写 `data/20-health/`、`data/30-life/` 等真实台账，也不要写 `current.md`。
-3. 演示完给用户看结果，说明可运行 `python system/tools/demo.py --clean` 清理未改动的示例文件，然后结束演示流程；不要继续首次真实建档。
+3. 演示完给用户看结果，说明可运行 `node bin/whoami.js demo --clean` 清理未改动的示例文件，然后结束演示流程；不要继续首次真实建档。
 
 正常建档时不要把 `data/00-inbox/demo/` 的虚构数据当作用户数据。旧版本放在 `data/00-inbox/chats/` 的 `demo-*` 文件需要先确认来源，不能仅凭文件名判断是真实还是演示数据。
 
@@ -18,14 +18,14 @@
 
 ## 0. 先盘点，再干活
 1. 看 `data/00-inbox/chats/` 有没有东西。
-2. 看本机会话能不能扫到（`python system/tools/chatexport/chatexport.py scan`）。
+2. 看本机会话能不能扫到（`node bin/whoami.js scan`；Pi 助手可使用本机会话导入工具）。
 3. 都没有 → 问用户想用哪种方式接：
 
 | 方式 | 适合 | 你要做的 |
 |---|---|---|
 | 官方导出 | ChatGPT / Claude；Gemini 需半自动解析 | 参照平台支持清单说明导出与导入方式 |
 | 网页同步 | 豆包 | 先读 `system/rules/sync-and-tools.md`；DeepSeek、Kimi 等目前待接 |
-| 本机会话 | 用过 OpenCode / Claude Code / Codex | `chatexport.py ingest <channel>` |
+| 本机会话 | 用过 OpenCode / Claude Code / Codex | `node bin/whoami.js ingest <渠道> --dry-run` 预览后导入 |
 | 直接聊 | 什么都导不出来 | 用访谈方式建档（见第 3 步） |
 
 **用户没准备好数据也能建档**：先聊，边聊边记。

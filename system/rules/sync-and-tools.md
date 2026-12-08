@@ -6,12 +6,12 @@
 
 | 工具 | 用途 | 命令 |
 |---|---|---|
-| 安装向导 | 检查环境、列出可接入来源 | `python system/tools/setup.py` |
-| 本机导入 | OpenCode / Claude Code / Codex | `python system/tools/chatexport/chatexport.py scan` / `ingest <channel>` |
+| 初始化 | 检查或补齐目录 | `node bin/whoami.js setup [--check]`；来源盘点用 `node bin/whoami.js scan` |
+| 本机导入 | OpenCode / Claude Code / Codex | `node bin/whoami.js scan` / `node bin/whoami.js ingest <渠道>` |
 | 官方导出导入 | ChatGPT / Claude 的 zip | `... chatexport.py import chatgpt <zip>` |
 | 网页同步 | 豆包等网页平台 | `python system/tools/chatexport/websync.py doubao` |
-| 结构自检 | 断链 / 孤儿 / 命名 / 编码 | `python system/tools/tidy.py --dry-run` |
-| 去重 | 内容重叠的页面 | `python system/tools/dedupe.py` |
+| 结构自检 | Wiki 断链 / 重名 / 未引用候选 / 编码 | `node bin/whoami.js check`；默认不读取敏感目录 |
+| 去重 | 内容重叠的页面 | `node bin/whoami.js dedupe`；只列候选，不自动修改 |
 
 ## 网页同步：先讲清代价
 
@@ -55,9 +55,9 @@ macOS 浏览器路径已适配，但网页同步尚未在 Mac 实机验证；如
 项目不自带计划任务。想每天/每周自动整理，用系统自带的计划任务（Windows 任务计划程序 / cron）跑：
 
 ```bash
-python system/tools/setup.py --check
+node bin/whoami.js setup --check
 python system/tools/tidy.py --fix
-python system/tools/chatexport/chatexport.py ingest opencode
+node bin/whoami.js ingest opencode
 ```
 
 网页同步不适合无人值守（每次需要点「允许」）；需要无人值守就在独立浏览器配置里登录一次，再定时跑。

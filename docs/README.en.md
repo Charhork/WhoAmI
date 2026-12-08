@@ -18,15 +18,15 @@ WhoAmI provides a personal wiki and working instructions for an AI agent. The ag
 
 When you want to reflect or make a choice, the agent can consult the wiki and explain its sources; you can confirm or correct what it records. For example, ask what you have been focusing on, how you approached a similar decision, or what you learned about a topic before.
 
-The wiki is made of readable, portable Markdown files. Use it with AI software that can access a local folder, such as Codex, OpenCode, or Claude Code, and configure a model in that software. WhoAmI does not include an AI client or model. Answers depend on the available records; unsupported claims should be left blank or marked unconfirmed.
+The wiki is made of readable, portable Markdown files. Use it with AI software that can access a local folder, such as Codex, OpenCode, or Claude Code, or install the optional Pi terminal assistant. WhoAmI does not include a model. Answers depend on the available records; unsupported claims should be left blank or marked unconfirmed.
 
 ## Quick start
 
 ### Windows
 
 1. Download and extract the repository, or clone it with Git. Keep personal data in a separate private copy.
-2. Install Python 3.9 or later, then run `install.cmd`. It creates a project-local `.venv`, downloads dependencies, and initializes directories. It does not install AI software or change PATH.
-3. Open your AI software, select the WhoAmI folder, and grant the required file access.
+2. Open your AI software, select the WhoAmI folder, and grant the required file access. Node.js and Pi are optional.
+3. To install the Node tools, install Node.js 22.19 or later and run `install.cmd`.
 
 For example, select the folder in Codex or OpenCode. Then ask the AI:
 
@@ -34,24 +34,24 @@ For example, select the folder in Codex or OpenCode. Then ask the AI:
 
 ### macOS
 
-Install Python 3.9 or later, open Terminal in the project folder, and run `sh install.sh`. It downloads dependencies into the project's `.venv` and initializes directories. Later, use `.venv/bin/python` to run tools, or activate the environment with `source .venv/bin/activate`. Open the folder in your AI software and use the prompt above. Browser sync on macOS has not yet been verified on a real Mac; official exports or manual files are alternatives.
+Open the folder in your AI software and use the prompt above. To install the optional Node tools, install Node.js 22.19 or later and run `sh install.sh`. Browser sync on macOS has not yet been verified on a real Mac; official exports or manual files are alternatives.
 
 ### Manual (Windows / macOS / Linux)
 
-Requires Python 3.9 or later:
+Optional Node tools require Node.js 22.19 or later:
 
 ```bash
-python -m pip install -r requirements.txt
-python system/tools/setup.py
+npm ci
+node bin/whoami.js setup
 ```
 
-On macOS or Linux, use `python3` if `python` is unavailable. `sh install.sh` also sets up a local virtual environment.
+Browser sync and a few legacy maintenance tools still require Python and their own dependencies.
 
 Open the folder in AI software that can access it, such as Codex, [OpenCode](https://opencode.ai/docs/), or Claude Code, and use the prompt above. Setup, model configuration, and file permissions depend on the software. An ordinary web chat without folder access cannot directly maintain the local archive this way.
 
 ### Try the demo
 
-Run `python system/tools/demo.py`, then ask your AI software to use demo mode. Fictional examples are kept in `data/00-inbox/demo/` and must not be mixed with real data. Existing files with different content are preserved. Demo mode instructs the AI to write only `data/60-wiki/self/DEMO-profile.md`. `python system/tools/demo.py --clean` removes only unchanged known examples, leaving the profile and other files.
+Run `node bin/whoami.js demo`, then ask your AI software to use demo mode. Fictional examples are kept in `data/00-inbox/demo/` and must not be mixed with real data. Existing files with different content are preserved. Demo mode instructs the AI to write only `data/60-wiki/self/DEMO-profile.md`. `node bin/whoami.js demo --clean` removes only unchanged known examples, leaving the profile and other files.
 
 ### Migrating from an older version
 
@@ -77,7 +77,7 @@ Search locally with `python system/tools/search.py <keywords>`. It scans Markdow
 
 Semantic search is optional. No embedding model is installed, downloaded or started by default. Users can opt into a local Sentence Transformers model, installing dependencies and downloading it themselves, or configure a remote OpenAI-compatible endpoint and model. For remote services, explicit `--semantic --allow-remote` sends the question and new or changed text passages in the selected scope to that service. See [embedding configuration](../system/tools/EMBEDDING.md).
 
-An optional local question-and-answer page is available with Node.js 18+: run `node app/server.js` and open the localhost address printed in the terminal. It has no npm dependencies and does not start by default. The chat model API key can be saved in a local plaintext file; embedding keys are supplied through environment variables. See [app instructions](../app/README.md).
+The optional Pi terminal assistant and Node tools are documented in the [Chinese quick start](../README.md#快速开始). Semantic indexing excludes health, identity and demo paths. Remote indexing and querying require explicit consent.
 
 Reusable project skills live in `.agents/skills/`: onboarding and maintenance, chat import, web sync, and image reading. Clients that support this directory, including Codex and OpenCode, can discover them from the project. If the current session does not see them, reopen the project or start a new session.
 

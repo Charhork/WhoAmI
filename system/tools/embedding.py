@@ -80,7 +80,7 @@ def load_config(root, allowed):
     revision = cfg.get("revision", "1")
     if not isinstance(revision, str):
         raise EmbeddingError("revision 必须是字符串")
-    ident = json.dumps([provider, endpoint, model, revision], ensure_ascii=True, separators=(",", ":"))
+    ident = json.dumps([provider, endpoint, model, revision, "document-v2"], ensure_ascii=True, separators=(",", ":"))
     namespace = hashlib.sha256(ident.encode("utf-8")).hexdigest()
     return {"provider": provider, "endpoint": endpoint, "model": model, "key": key,
             "device": device, "batch_size": batch, "max_chars": max_chars,
@@ -112,9 +112,9 @@ def chunks(root, scopes, include_sensitive, include_demo, max_chars, source=None
             continue
         if source and source.casefold() not in (rel + "\n" + "\n".join(lines[:15])).casefold():
             continue
-        heading, buffer, start = "", [], 0
+        heading, buffer, start, start_column = "", [], 0, 0
         def flush():
-            nonlocal buffer, start
+            nonlocal buffer, start, start_column
             if not buffer:
                 return
             text = "\n".join(buffer)
@@ -134,7 +134,7 @@ def chunks(root, scopes, include_sensitive, include_demo, max_chars, source=None
                 if not any(lo <= value <= hi for value in dates):
                     buffer = []
                     return
-            out.append({"path": rel, "line": start, "heading": heading, "text": text,
+            out.append({"path": rel, "line": start, "column": start_column, "heading": heading, "text": text,
                         "matched_dates": [d.isoformat() for d in dates],
                         "_size": after.st_size, "_mtime_ns": after.st_mtime_ns})
             buffer = []
@@ -154,6 +154,7 @@ def chunks(root, scopes, include_sensitive, include_demo, max_chars, source=None
                     flush()
                 if not buffer:
                     start = number
+                    start_column = i
                 buffer.append(piece)
                 if i + max_chars < len(line):
                     flush()
@@ -161,9 +162,9 @@ def chunks(root, scopes, include_sensitive, include_demo, max_chars, source=None
     return out, errors
 
 
-def _request(cfg, texts):
+def _request(cfg, texts, kind="document"):
     if cfg["provider"] == "sentence-transformers":
-        return _local_vectors(cfg, texts)
+        return _local_vectors(cfg, texts, kind)
     headers = {"Content-Type": "application/json"}
     if cfg["key"]:
         headers["Authorization"] = "Bearer " + cfg["key"]
@@ -194,7 +195,7 @@ def _request(cfg, texts):
         raise EmbeddingError("远程 embedding 返回格式或向量无效") from exc
 
 
-def _local_vectors(cfg, texts):
+def _local_vectors(cfg, texts, kind="document"):
     keys = ("HF_HUB_OFFLINE", "TRANSFORMERS_OFFLINE", "HF_HUB_DISABLE_TELEMETRY")
     old = {key: os.environ.get(key) for key in keys}
     try:
@@ -207,7 +208,9 @@ def _local_vectors(cfg, texts):
         if "_encoder" not in cfg:
             cfg["_encoder"] = SentenceTransformer(cfg["model"], device=cfg["device"],
                                                    local_files_only=True, trust_remote_code=False)
-        result = cfg["_encoder"].encode(texts, batch_size=cfg["batch_size"], show_progress_bar=False)
+        encoder = cfg["_encoder"]
+        method = getattr(encoder, "encode_query" if kind == "query" else "encode_document", None) or encoder.encode
+        result = method(texts, batch_size=cfg["batch_size"], show_progress_bar=False)
         vectors = result.tolist() if hasattr(result, "tolist") else result
         if not isinstance(vectors, list) or len(vectors) != len(texts):
             raise EmbeddingError("本地模型返回的向量数量不正确")
@@ -243,7 +246,7 @@ def _cosine(a, b):
 
 
 def rank(root, question, scopes, cfg, include_sensitive=False, include_demo=False, source=None,
-         exact_date=None, since=None, until=None, limit=20):
+         exact_date=None, since=None, until=None, limit=20, cached_only=False):
     items, errors = chunks(root, scopes, include_sensitive, include_demo, cfg["max_chars"],
                            source, exact_date, since, until)
     if not items:
@@ -274,18 +277,24 @@ def rank(root, question, scopes, cfg, include_sensitive=False, include_demo=Fals
             missing = [(digest, text) for digest, text in unique.items() if digest not in cached]
             # 提交前先取得全部新向量；失败不写入不完整批次。
             if cfg["provider"] == "openai-compatible":
-                print(f"远程 embedding：发送查询和 {len(missing)} 个新增或变更的段落；缓存仅保留向量与哈希。", file=sys.stderr)
+                print(f"远程 embedding：发送查询和 {0 if cached_only else len(missing)} 个新增或变更的段落；缓存仅保留向量与哈希。", file=sys.stderr)
             else:
                 print(f"本地 embedding：处理查询和 {len(missing)} 个新增或变更的段落。", file=sys.stderr)
-            vectors = _request(cfg, [question])[0]
-            for start in range(0, len(missing), cfg["batch_size"]):
+            if cached_only and not cached:
+                return [], errors, False
+            query_cache = cfg.setdefault("_query_vectors", {})
+            if question not in query_cache:
+                query_cache[question] = _request(cfg, [question], kind="query")[0]
+            vectors = query_cache[question]
+            for start in range(0, 0 if cached_only else len(missing), cfg["batch_size"]):
                 batch = missing[start:start + cfg["batch_size"]]
                 answers = _request(cfg, [text for _, text in batch])
                 cached.update((pair[0], vector) for pair, vector in zip(batch, answers))
             for vector in cached.values():
                 _cosine(vectors, vector)
-            db.executemany("INSERT OR IGNORE INTO vectors(namespace,digest,vector) VALUES(?,?,?)",
-                           [(namespace, digest, json.dumps(cached[digest], separators=(",", ":"))) for digest, _ in missing])
+            if not cached_only:
+                db.executemany("INSERT OR IGNORE INTO vectors(namespace,digest,vector) VALUES(?,?,?)",
+                               [(namespace, digest, json.dumps(cached[digest], separators=(",", ":"))) for digest, _ in missing])
     except (sqlite3.Error, ValueError, TypeError) as exc:
         raise EmbeddingError(f"向量缓存不可用（{type(exc).__name__}），请检查本地缓存") from exc
     results = []
@@ -293,6 +302,8 @@ def rank(root, question, scopes, cfg, include_sensitive=False, include_demo=Fals
     versions = {}
     for item in items:
         rel = item["path"]
+        if item["_digest"] not in cached:
+            continue
         if rel not in versions:
             try:
                 stat = (Path(root) / rel).stat()
@@ -311,6 +322,77 @@ def rank(root, question, scopes, cfg, include_sensitive=False, include_demo=Fals
     return results[:limit], errors, len(results) >= limit
 
 
+def index_status(root, scopes, cfg):
+    """Inspect the non-sensitive index without creating a cache or calling a model."""
+    items, errors = chunks(root, scopes, False, False, cfg["max_chars"])
+    unique = {}
+    for item in items:
+        text = (item["heading"] + "\n" + item["text"]).strip()
+        unique[hashlib.sha256(text.encode("utf-8")).hexdigest()] = text
+    cache = Path(root) / "system/cache/embedding.sqlite3"
+    if cache.is_symlink() or cache.parent.is_symlink():
+        raise EmbeddingError("缓存路径不能是符号链接")
+    cached, updated = set(), None
+    if cache.is_file():
+        try:
+            with closing(sqlite3.connect(f"{cache.resolve().as_uri()}?mode=ro", uri=True, timeout=30)) as db:
+                if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='vectors'").fetchone():
+                    cached = {row[0] for row in db.execute("SELECT digest FROM vectors WHERE namespace=?", (cfg["namespace"],))}
+                if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='index_runs'").fetchone():
+                    row = db.execute("SELECT updated_at FROM index_runs WHERE namespace=?", (cfg["namespace"],)).fetchone()
+                    updated = row[0] if row else None
+        except sqlite3.Error as exc:
+            raise EmbeddingError(f"向量缓存不可用（{type(exc).__name__}）") from exc
+    def fingerprint(digests):
+        return hashlib.sha256(json.dumps(sorted(digests), separators=(",", ":")).encode("ascii")).hexdigest()
+    return {"total": len(unique), "indexed": len(set(unique) & cached),
+            "pending": len(set(unique) - cached), "updated_at": updated,
+            "errors": len(errors), "build_snapshot": fingerprint(set(unique) - cached),
+            "rebuild_snapshot": fingerprint(unique), "_texts": unique, "_cached": cached}
+
+
+def build_index(root, scopes, cfg, rebuild=False, expected_snapshot=None):
+    """Compute only missing vectors, or atomically replace the active model's vectors."""
+    from datetime import datetime, timezone
+    status = index_status(root, scopes, cfg)
+    if status["errors"]:
+        raise EmbeddingError("部分档案读取失败，未更新索引，请检查文件权限。")
+    snapshot = status["rebuild_snapshot" if rebuild else "build_snapshot"]
+    if expected_snapshot is not None and snapshot != expected_snapshot:
+        raise EmbeddingError("档案或索引已变化，请重新查看状态并确认。")
+    texts = status.pop("_texts")
+    cached = status.pop("_cached")
+    pending = [(digest, text) for digest, text in texts.items() if rebuild or digest not in cached]
+    vectors = []
+    for start in range(0, len(pending), cfg["batch_size"]):
+        batch = pending[start:start + cfg["batch_size"]]
+        vectors.extend(_request(cfg, [text for _, text in batch], kind="document"))
+    if vectors and len({len(vector) for vector in vectors}) != 1:
+        raise EmbeddingError("不同批次返回的向量维度不一致，未更新索引。")
+    cache = Path(root) / "system/cache/embedding.sqlite3"
+    cache.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    if cache.is_symlink() or cache.parent.is_symlink():
+        raise EmbeddingError("缓存路径不能是符号链接")
+    try:
+        try:
+            fd = os.open(cache, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+            os.close(fd)
+        except FileExistsError:
+            pass
+        updated = datetime.now(timezone.utc).isoformat()
+        with closing(sqlite3.connect(str(cache), timeout=30)) as db, db:
+            db.execute("CREATE TABLE IF NOT EXISTS vectors (namespace TEXT NOT NULL, digest TEXT NOT NULL, vector TEXT NOT NULL, PRIMARY KEY(namespace,digest))")
+            db.execute("CREATE TABLE IF NOT EXISTS index_runs (namespace TEXT PRIMARY KEY, updated_at TEXT NOT NULL)")
+            if rebuild:
+                db.execute("DELETE FROM vectors WHERE namespace=?", (cfg["namespace"],))
+            db.executemany("INSERT OR REPLACE INTO vectors(namespace,digest,vector) VALUES(?,?,?)",
+                           [(cfg["namespace"], pair[0], json.dumps(vector, separators=(",", ":"))) for pair, vector in zip(pending, vectors)])
+            db.execute("INSERT OR REPLACE INTO index_runs(namespace,updated_at) VALUES(?,?)", (cfg["namespace"], updated))
+    except (OSError, sqlite3.Error) as exc:
+        raise EmbeddingError(f"无法更新本地索引（{type(exc).__name__}）") from exc
+    return {"processed": len(pending), "updated_at": updated}
+
+
 def clear_cache(root):
     path = Path(root) / "system/cache/embedding.sqlite3"
     if not path.exists():
@@ -324,6 +406,8 @@ def clear_cache(root):
                 raise EmbeddingError("缓存数据库缺少向量表，未做修改")
             count = db.execute("SELECT COUNT(*) FROM vectors").fetchone()[0]
             db.execute("DELETE FROM vectors")
+            if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='index_runs'").fetchone():
+                db.execute("DELETE FROM index_runs")
             return count
     except sqlite3.Error as exc:
         raise EmbeddingError(f"无法清理向量缓存（{type(exc).__name__}）") from exc
