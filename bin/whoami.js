@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import readline from 'node:readline/promises';
 import { stdin, stdout } from 'node:process';
 import { inventory, search } from '../cli/search.js';
 
@@ -173,60 +172,19 @@ async function main() {
   }
   if (args.length > 1 || (args.length && !['--save', '--resume'].includes(args[0]))) throw new Error('未知命令，请运行 whoami --help');
   if (!stdin.isTTY || !stdout.isTTY) throw new Error('交互式对话需要终端。请在终端运行 whoami。');
-  let sessionModule;
-  try { sessionModule = await import('../extensions/pi/session.js'); }
+  let sessionModule, tuiModule;
+  try {
+    sessionModule = await import('../extensions/pi/session.js');
+    tuiModule = await import('../extensions/pi/tui.js');
+  }
   catch (error) {
-    if (error.code === 'ERR_MODULE_NOT_FOUND' && error.message.includes('@earendil-works/pi-coding-agent'))
+    if (error.code === 'ERR_MODULE_NOT_FOUND' && /@earendil-works\/pi-(?:coding-agent|tui)|typebox/.test(error.message))
       throw new Error('Pi 对话扩展尚未安装。需要时运行 npm install --prefix extensions/pi；也可以直接用 Codex 等助手打开档案。');
     throw error;
   }
-  const { createSession, loadChatConfig } = sessionModule;
-  const config = await loadChatConfig(root);
-  const rl = readline.createInterface({ input: stdin, output: stdout });
-  const access = { sensitive: false, demo: false, semantic: false };
+  const config = await sessionModule.loadChatConfig(root);
   const persistence = args[0] === '--save' ? 'save' : args[0] === '--resume' ? 'resume' : 'memory';
-  const consent = async prompt => /^y(?:es)?$/i.test((await rl.question(`\n${prompt} [y/N] `)).trim());
-  let session;
-  try {
-    const resetSession = async (mode = 'memory') => {
-      session?.dispose();
-      session = await createSession({ root, consent, config, access, persistence: mode });
-      session.subscribe(event => {
-        if (event.type === 'message_update' && event.assistantMessageEvent.type === 'text_delta') stdout.write(event.assistantMessageEvent.delta);
-        if (event.type === 'tool_execution_start') stdout.write(`\n[${event.toolName}]\n`);
-      });
-    };
-    await resetSession(persistence);
-    console.log('WhoAmI · /demo 演示 · /normal 返回 · /sensitive 问题 · /semantic 问题 · /quit 退出');
-    while (true) {
-      let question = (await rl.question('\n你 > ')).trim();
-      if (!question) continue;
-      if (['/quit', '/exit'].includes(question)) break;
-      if (question === '/demo' || question === '/normal') {
-        access.demo = question === '/demo'; access.sensitive = false;
-        await resetSession(access.demo || persistence === 'memory' ? 'memory' : 'save');
-        console.log(access.demo ? '已进入演示模式，仅使用演示数据。' : '已退出演示模式，开始新对话。');
-        continue;
-      }
-      if (!access.demo && /(?:进入|体验|使用|开始|按).{0,8}(?:演示|demo)/i.test(question)) {
-        access.demo = true; await resetSession();
-        console.log('已进入演示模式，仅使用演示数据；输入 /normal 返回。');
-      }
-      const explicitSensitive = question.startsWith('/sensitive ');
-      if (explicitSensitive) question = question.slice('/sensitive '.length).trim();
-      access.semantic = !access.demo && question.startsWith('/semantic ');
-      if (access.semantic) question = question.slice('/semantic '.length).trim();
-      if (!question) continue;
-      access.sensitive = !access.demo && (explicitSensitive || /健康|身体|症状|就医|病|药|体检|过敏|血压|血糖|血脂|心率|睡眠|疫苗|治疗|诊断|化验|身份证|护照|证件|身份信息/.test(question));
-      if (config.isRemote && !await consent(`将本次问题及对话上下文发送到 ${config.endpoint}。继续？`)) continue;
-      try {
-        await session.prompt(access.semantic ? `请使用 whoami_semantic_search 检索，再回查原文。问题：${question}` : question);
-        const last = session.messages.at(-1);
-        if (last?.role === 'assistant' && last.stopReason === 'error') console.error(`\n模型请求失败：${last.errorMessage || '请检查接口和模型配置'}`);
-      } catch (error) { console.error(`\n模型请求失败：${error.message || '请检查接口和模型配置'}`); }
-      stdout.write('\n');
-    }
-  } finally { session?.dispose(); rl.close(); }
+  await tuiModule.runTui({ root, config, persistence });
 }
 
 main().catch(error => { console.error(error.message || '运行失败'); process.exitCode = 1; });

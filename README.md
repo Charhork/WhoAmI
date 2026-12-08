@@ -48,9 +48,9 @@ node bin/whoami.js
 
 设置 `WHOAMI_CHAT_ENDPOINT`（完整 Chat Completions 地址）、`WHOAMI_CHAT_MODEL` 和可选的 `WHOAMI_CHAT_API_KEY`，也可使用已有的 `system/chat-model.json` 和本机密钥。远程模型会接收确认发送的内容；模型接口不会自动跟随重定向。
 
-对话默认不保存；使用 `node bin/whoami.js --save` 保存到 Git 忽略的 `system/pi-sessions/`，使用 `--resume` 继续最近的会话。`/demo` 进入隔离的演示模式，`/normal` 返回；`/sensitive 问题` 明确允许本轮查询健康或身份资料，`/semantic 问题` 明确启用语义检索。写入状态或画像前需要确认内容。
+终端界面支持多行输入、滚动和流式回复：Enter 发送，Shift+Enter 或 Ctrl+J 换行，PageUp / PageDown 滚动，Ctrl+C 中断或退出。对话默认不保存；使用 `node bin/whoami.js --save` 保存到 Git 忽略的 `system/pi-sessions/`，使用 `--resume` 继续最近的会话。`/demo` 进入隔离的演示模式，`/normal` 返回；`/sensitive 问题` 明确允许本轮查询健康或身份资料，`/semantic 问题` 明确启用语义检索。写入状态或画像前需要确认内容。
 
-Pi 目前提供简洁终端交互和受限档案工具，可在确认后导入收集箱中的 ChatGPT / Claude 官方导出或本机会话。网页同步还未接入 Pi。项目的日常工作流可按需读取，但涉及尚未迁移的命令需要使用原有工具。
+Pi 终端助手提供受限档案工具，可在确认后导入收集箱中的 ChatGPT / Claude 官方导出或本机会话。网页同步还未接入 Pi。项目的日常工作流可按需读取，但涉及尚未迁移的命令需要使用原有工具。
 
 ### 安装可选工具
 
@@ -70,7 +70,7 @@ node bin/whoami.js demo
 
 ### 从旧版迁移
 
-如果旧版的编号档案目录或 `99-meta/` 位于项目根目录，先备份，再运行 `node bin/whoami.js migrate` 预览；确认后运行 `node bin/whoami.js migrate --apply`，将档案复制到 `data/`，本机配置、导入状态、日志和报告复制到 `system/`。原文件会保留，相同文件跳过，内容不同的同名文件不会覆盖，需手动处理冲突。浏览器登录态不会复制，网页同步可能需要重新登录。旧记录中的路径或链接不会自动改写，核对后再自行处理旧目录。旧备份仍可验证和恢复，恢复后也可用此工具迁移。
+如果旧版的编号档案目录或 `99-meta/` 位于项目根目录，先备份，再运行 `node bin/whoami.js migrate` 预览；确认后运行 `node bin/whoami.js migrate --apply`，将档案复制到 `data/`，本机配置、导入状态、日志和报告复制到 `system/`。原文件会保留，相同文件跳过，内容不同的同名文件不会覆盖，需手动处理冲突。浏览器登录态不会复制，网页同步可能需要重新登录。旧记录中的路径或链接不会自动改写，定时任务、自定义脚本和其他程序中的旧路径也不会自动更新；切换前需逐项核对，避免新旧目录同时被写入。旧备份仍可验证和恢复，恢复后也可用此工具迁移。
 
 ## 数据结构
 
